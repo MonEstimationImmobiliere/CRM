@@ -114,29 +114,18 @@
       </div>
     </EMCard>
 
-    <div class="prospection-overview">
-      <template v-if="dashboardStore.activeMainMode === 'prospection' && selectedCity">
-        <span>
-          <span class="prospection-overview-count">
-            Commune <ProspectionProgressBadge :count="dashboardStore.prospectionProgress?.commune ?? null" show-counts />
-          </span>
-          <span v-if="viewType === 'table'" class="prospection-overview-price">
-            <span aria-hidden="true">·</span> <DvfMarketTooltip :details="communeOverviewTooltip">Prix m² : {{ formatReferencePrice(communeOverviewMedian) }}</DvfMarketTooltip>
-          </span>
-        </span>
-        <span v-if="selectedCodeIdFantoir">
-          <span class="prospection-overview-count">
-            Rue <ProspectionProgressBadge :count="streetProspectionProgress" show-counts />
-          </span>
-          <span v-if="viewType === 'table'" class="prospection-overview-price">
-            <span aria-hidden="true">·</span> <DvfMarketTooltip :details="streetOverviewPrice.tooltip">Prix m² : {{ formatReferencePrice(streetOverviewPrice.median) }}</DvfMarketTooltip>
-          </span>
-          <span v-if="viewType === 'table' && streetOverviewNote" class="prospection-overview-note">{{ streetOverviewNote }}</span>
-        </span>
-        <span v-if="selectedProspectionAddressKey">
-          Adresse <ProspectionProgressBadge :count="addressProspectionProgress" show-counts />
-        </span>
-      </template>
+    <ProspectionMarketOverview
+      v-if="dashboardStore.activeMainMode === 'prospection' && selectedCity && viewType === 'table'"
+      :key="JSON.stringify([selectedCodeInsee, selectedCodeIdFantoir])"
+      :rows="overviewRows"
+      :period="prospectionTableStatistics?.period"
+      :loading="prospectionStatisticsLoading"
+      :failed="prospectionStatisticsFailed"
+    />
+    <div v-else-if="dashboardStore.activeMainMode === 'prospection' && selectedCity" class="prospection-overview">
+      <span>Commune <ProspectionProgressBadge :count="dashboardStore.prospectionProgress?.commune ?? null" show-counts /></span>
+      <span v-if="selectedCodeIdFantoir">Rue <ProspectionProgressBadge :count="streetProspectionProgress" show-counts /></span>
+      <span v-if="selectedProspectionAddressKey">Adresse <ProspectionProgressBadge :count="addressProspectionProgress" show-counts /></span>
     </div>
 
     <!-- TABLE DES ADRESSES -->
@@ -157,8 +146,6 @@
         :streets="communeTableStreets"
         :progress="dashboardStore.prospectionProgress"
         :statistics="prospectionTableStatistics"
-        :loading="prospectionStatisticsLoading"
-        :failed="prospectionStatisticsFailed"
         @select-street="handleGroupedStreetClick"
       />
       <PropertyTable
@@ -274,14 +261,13 @@ import { ReminderService } from '@/api/reminder.service';
 import { getDvfStatistics, type DvfStatistics } from '@/api/dvf-statistics.service';
 import { PersonalPropertyService, type FavoriteAddress } from '@/api/personal-property.service';
 import { communeComparisonReference, communeStreetPrice, residentialReference, savedSimulationPricePerM2, streetComparisonReference } from '@/utils/dvfResidentialComparison';
-import { formatPrice } from '@/helpers/intl';
 
 // Components
 import CityAutocomplete from './DashboardComponents/Input/CityAutocomplete.vue';
 import StreetAutocomplete from './DashboardComponents/Input/StreetAutocomplete.vue';
 import NumeroAutocomplete from './DashboardComponents/Input/NumeroAutocomplete.vue';
 import PropertyTable from './DashboardComponents/PropertyTable.vue';
-import DvfMarketTooltip from './DashboardComponents/DvfMarketTooltip.vue';
+import ProspectionMarketOverview from './DashboardComponents/ProspectionMarketOverview.vue';
 import ProspectionCommuneTable from './DashboardComponents/ProspectionCommuneTable.vue';
 import PropertyTableCard from './DashboardComponents/PropertyTableCard.vue';
 import PropertyForm from './DashboardComponents/PropertyDialog/index.vue';
@@ -613,9 +599,22 @@ const streetOverviewNote = computed(() => {
   return price.limitedSample ? `Échantillon limité · ${count}` : count;
 });
 
-function formatReferencePrice(median: number | null) {
-  return median === null ? '—' : `${formatPrice(median)}/m²`;
-}
+const overviewRows = computed(() => [
+  {
+    scope: 'Commune', place: selectedCity.value?.city || selectedCity.value?.value || '',
+    count: dashboardStore.prospectionProgress?.commune, median: communeOverviewMedian.value,
+    details: communeOverviewTooltip.value,
+  },
+  ...(selectedCodeIdFantoir.value ? [{
+    scope: 'Rue', place: selectedStreet.value?.value || '',
+    count: streetProspectionProgress.value, median: streetOverviewPrice.value.median,
+    details: streetOverviewPrice.value.tooltip, note: streetOverviewNote.value,
+  }] : []),
+  ...(selectedProspectionAddressKey.value ? [{
+    scope: 'Adresse', place: [selectedNumeroFull.value?.value, selectedStreet.value?.value].filter(Boolean).join(' '),
+    count: addressProspectionProgress.value,
+  }] : []),
+]);
 
 const streetMarketReference = computed(() =>
   streetComparisonReference(prospectionTableStatistics.value?.streets?.[dashboardStore.selectedCodeIdFantoir]?.residential,

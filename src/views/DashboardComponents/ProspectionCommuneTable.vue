@@ -1,10 +1,5 @@
 <template>
   <div class="property-table-container">
-    <p v-if="failed" class="dvf-status" role="status">Statistiques DVF temporairement indisponibles.</p>
-    <p v-else-if="loading" class="dvf-status" role="status">Chargement des statistiques DVF…</p>
-    <p v-else-if="statistics?.period" class="dvf-status">
-      Médianes DVF du {{ formatDateShort(statistics.period.from) }} au {{ formatDateShort(statistics.period.to) }}
-    </p>
     <el-table
       :data="rows"
       row-key="id_fantoir"
@@ -83,8 +78,6 @@ const props = defineProps<{
   streets: IAddressGrouped[];
   progress: ProspectionProgress | null;
   statistics: DvfStatistics | null;
-  loading: boolean;
-  failed: boolean;
 }>();
 const sort = defineModel<{ prop: string; order: 'ascending' | 'descending' } | null>('sort', { required: true });
 const emit = defineEmits<{ 'select-street': [street: IAddressGrouped] }>();
