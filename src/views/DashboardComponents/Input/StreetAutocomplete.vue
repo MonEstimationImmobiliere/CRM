@@ -1,13 +1,15 @@
 <template>
   <div class="floating-label-wrapper">
     <DynamicLabelUI
+      v-slot="{ inputId }"
       v-model="localValue"
       text="Rue"
-      color="#aaa"
-      activeColor="#409EFF"
+      color="#59677a"
+      activeColor="#245ac4"
       :disabled="!codeInsee"
     >
       <el-autocomplete
+        :id="inputId"
         v-model="localValue"
         size="large"
         :fetch-suggestions="queryStreets"

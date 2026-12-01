@@ -5,6 +5,7 @@
       <div class="search-container">
         <el-input
           v-model="searchTerm"
+          aria-label="Rechercher dans les favoris"
           placeholder="Rechercher dans les favoris..."
           class="search-input"
           clearable
@@ -52,11 +53,8 @@
         :key="property.row_id"
         class="favorite-card"
         shadow="hover"
-        tabindex="0"
-        role="button"
         :aria-label="`${property.numero || ''} ${property.nom_voie || ''} — ${getPropertyCity(property)}`"
         @click="$emit('edit-property', property)"
-        @keydown.enter="$emit('edit-property', property)"
       >
         <!-- Card Header -->
         <div class="card-header">
@@ -64,7 +62,7 @@
             <h3 class="address-title">
               {{ property.numero }} {{ property.nom_voie }}
             </h3>
-            <p class="city-name">{{ getPropertyCity(property) }}</p>
+            <p class="city-name">{{ getPropertyCity(property) || 'Ville non renseignée' }}</p>
           </div>
           <el-button
             type="danger"
@@ -102,7 +100,7 @@
 
             <div class="detail-item">
               <span class="label">Surface</span>
-              <span class="value surface">{{ property.surface || 0 }} m²</span>
+              <span class="value surface">{{ property.surface == null ? 'Non renseignée' : property.surface + ' m²' }}</span>
             </div>
 
             <div class="detail-item">
@@ -206,7 +204,7 @@ const sortedAndFilteredFavorites = computed(() => {
     filtered = filtered.filter(
       property =>
         (property.nom_voie || '').toLowerCase().includes(term) ||
-        (property.city || '').toLowerCase().includes(term) ||
+        getPropertyCity(property).toLowerCase().includes(term) ||
         (property.owner || '').toLowerCase().includes(term) ||
         (property.property_type || '').toLowerCase().includes(term) ||
         (property.numero || '').toString().includes(term)
@@ -220,8 +218,8 @@ const sortedAndFilteredFavorites = computed(() => {
 
       switch (sortBy.value) {
         case 'city':
-          aValue = (a.city || '').toLowerCase();
-          bValue = (b.city || '').toLowerCase();
+          aValue = getPropertyCity(a).toLowerCase();
+          bValue = getPropertyCity(b).toLowerCase();
           break;
         case 'price':
           aValue = a.price || 0;

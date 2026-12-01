@@ -55,7 +55,7 @@
   --table-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
   --table-header-bg: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
   --table-row-hover: #f1f5f9;
-  --table-cell-padding: 16px 12px;
+  --table-cell-padding: 10px 4px;
   --table-border-color: #e2e8f0;
 
   --action-gap: 8px;
@@ -83,5 +83,5 @@
   --page-padding-mobile: 12px;
   --card-padding-mobile: 14px;
   --grid-gap-mobile: 12px;
-  --table-cell-padding-mobile: 10px 8px;
+  --table-cell-padding-mobile: 8px 2px;
 }

@@ -47,7 +47,7 @@ provide('loading', loading);
         class="shadow-lg"
         style="display: flex; flex-direction: column; width: 100%; height: 100%"
       >
-        <RouterLink to="/">
+        <RouterLink to="/" aria-label="Accueil">
           <el-image
             :style="{
               width: '100%',
@@ -89,7 +89,7 @@ provide('loading', loading);
         @shadowClick="sidebarRelated.collapsed = true"
       >
         <div class="block sidebar-mobile">
-          <RouterLink to="/">
+          <RouterLink to="/" aria-label="Accueil">
             <el-image
               :style="{
                 width: sidebarRelated.width,

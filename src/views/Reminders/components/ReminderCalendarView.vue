@@ -7,6 +7,7 @@
           <el-button
             v-for="v in calendarViews"
             :key="v.value"
+            :aria-pressed="currentView === v.value"
             :type="currentView === v.value ? 'primary' : 'default'"
             size="small"
             @click="switchView(v.value)"
@@ -18,11 +19,11 @@
       </div>
 
       <div class="toolbar-center">
-        <el-button circle size="small" @click="navigate('prev')">
+        <el-button circle size="small" aria-label="Période précédente" @click="navigate('prev')">
           <el-icon><ArrowLeft /></el-icon>
         </el-button>
         <span class="calendar-title">{{ calendarTitle }}</span>
-        <el-button circle size="small" @click="navigate('next')">
+        <el-button circle size="small" aria-label="Période suivante" @click="navigate('next')">
           <el-icon><ArrowRight /></el-icon>
         </el-button>
         <el-button size="small" @click="navigate('today')" class="today-btn">
@@ -55,7 +56,14 @@
 
     <!-- FullCalendar -->
     <div class="calendar-container">
-      <FullCalendar ref="calendarRef" :options="calendarOptions" />
+      <FullCalendar ref="calendarRef" :options="calendarOptions">
+        <template #eventContent="{ event }">
+          <div class="fc-event-inner" :class="{ 'fc-event-completed': event.extendedProps.isCompleted }">
+            <span class="fc-event-dot" :style="{ backgroundColor: event.borderColor }"></span>
+            <span class="fc-event-label">{{ event.title }}</span>
+          </div>
+        </template>
+      </FullCalendar>
     </div>
   </div>
 </template>
@@ -131,7 +139,6 @@ const calendarOptions = computed(
     datesSet: (info) => {
       calendarTitle.value = info.view.title;
     },
-    eventContent: renderEventContent,
     dayMaxEvents: 3,
     moreLinkText: (n: number) => `+${n} de plus`,
     nowIndicator: true,
@@ -144,16 +151,6 @@ const calendarOptions = computed(
     allDaySlot: true,
   })
 );
-
-function renderEventContent(eventInfo: any) {
-  const isCompleted = eventInfo.event.extendedProps?.isCompleted;
-  return {
-    html: `<div class="fc-event-inner ${isCompleted ? 'fc-event-completed' : ''}">
-      <span class="fc-event-dot" style="background:${eventInfo.event.borderColor}"></span>
-      <span class="fc-event-label">${eventInfo.event.title}</span>
-    </div>`,
-  };
-}
 
 function handleEventClick(info: EventClickArg) {
   const reminder: Reminder = info.event.extendedProps?.reminder;

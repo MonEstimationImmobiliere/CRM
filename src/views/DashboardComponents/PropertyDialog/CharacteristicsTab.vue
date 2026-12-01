@@ -22,6 +22,7 @@
             type="button"
             class="type-tile"
             :class="{ selected: prop?.property_type === opt.value }"
+            :aria-pressed="prop?.property_type === opt.value"
             @click="selectType(opt.value)"
           >
             <span class="type-tile-icon">{{ opt.icon }}</span>
@@ -46,6 +47,7 @@
           <button
             type="button"
             class="unit-dropdown-toggle"
+            :aria-expanded="unitCardOpen"
             @click="unitCardOpen = !unitCardOpen"
           >
             <h3 class="em-card-title title-size-S">
@@ -469,6 +471,7 @@
         <div class="card-content-grid">
           <div class="switch-item">
             <el-switch
+              aria-label="Cuisine aménagée"
               :model-value="prop.fitted_kitchen"
               @update:model-value="prop.fitted_kitchen = $event"
               size="large"
@@ -477,6 +480,7 @@
           </div>
           <div class="switch-item">
             <el-switch
+              aria-label="Cuisine équipée"
               :model-value="prop.equipped_kitchen"
               @update:model-value="prop.equipped_kitchen = $event"
               size="large"
@@ -485,6 +489,7 @@
           </div>
           <div class="switch-item">
             <el-switch
+              aria-label="Cuisine américaine"
               :model-value="prop.american_kitchen"
               @update:model-value="prop.american_kitchen = $event"
               size="large"
@@ -493,6 +498,7 @@
           </div>
           <div class="switch-item">
             <el-switch
+              aria-label="Arrière-cuisine"
               :model-value="prop.scullery"
               @update:model-value="prop.scullery = $event"
               size="large"
@@ -576,6 +582,7 @@
         <div class="card-content-grid">
           <div v-if="!isType('parking', 'cave')" class="switch-item">
             <el-switch
+              aria-label="Cheminée d'appoint"
               :model-value="prop.cheminee"
               @update:model-value="prop.cheminee = $event"
               size="large"
@@ -584,6 +591,7 @@
           </div>
           <div v-if="!isType('parking', 'cave')" class="switch-item">
             <el-switch
+              aria-label="Chauffage collectif"
               :model-value="prop.district_heating"
               @update:model-value="prop.district_heating = $event"
               size="large"
@@ -592,6 +600,7 @@
           </div>
           <div v-if="!isType('parking', 'cave')" class="switch-item">
             <el-switch
+              aria-label="Terrasse"
               :model-value="prop.patio"
               @update:model-value="prop.patio = $event"
               size="large"
@@ -603,6 +612,7 @@
             class="switch-item"
           >
             <el-switch
+              aria-label="Garage"
               :model-value="prop.garage"
               @update:model-value="prop.garage = $event"
               size="large"
@@ -611,6 +621,7 @@
           </div>
           <div v-if="isType('maison', 'inconnu')" class="switch-item">
             <el-switch
+              aria-label="Piscine"
               :model-value="prop.pool"
               @update:model-value="prop.pool = $event"
               size="large"
@@ -619,6 +630,7 @@
           </div>
           <div v-if="!isType('parking', 'cave')" class="switch-item">
             <el-switch
+              aria-label="Véranda"
               :model-value="prop.veranda"
               @update:model-value="prop.veranda = $event"
               size="large"
@@ -627,6 +639,7 @@
           </div>
           <div v-if="isType('maison', 'inconnu')" class="switch-item">
             <el-switch
+              aria-label="Jardin"
               :model-value="prop.garden"
               @update:model-value="prop.garden = $event"
               size="large"
@@ -635,6 +648,7 @@
           </div>
           <div class="switch-item">
             <el-switch
+              aria-label="Parking privé"
               :model-value="prop.parking"
               @update:model-value="prop.parking = $event"
               size="large"
@@ -643,6 +657,7 @@
           </div>
           <div v-if="isType('maison', 'inconnu')" class="switch-item">
             <el-switch
+              aria-label="Carport"
               :model-value="prop.carport"
               @update:model-value="prop.carport = $event"
               size="large"
@@ -651,6 +666,7 @@
           </div>
           <div v-if="!isType('parking', 'cave', 'terrain')" class="switch-item">
             <el-switch
+              aria-label="Cuisine extérieure"
               :model-value="prop.kitchen_ext"
               @update:model-value="prop.kitchen_ext = $event"
               size="large"
@@ -659,6 +675,7 @@
           </div>
           <div class="switch-item">
             <el-switch
+              aria-label="Ascenseur"
               :model-value="prop.elevator"
               @update:model-value="prop.elevator = $event"
               size="large"
@@ -667,6 +684,7 @@
           </div>
           <div v-if="!isType('parking')" class="switch-item">
             <el-switch
+              aria-label="Balcon"
               :model-value="prop.balcony"
               @update:model-value="prop.balcony = $event"
               size="large"
@@ -675,6 +693,7 @@
           </div>
           <div class="switch-item">
             <el-switch
+              aria-label="Cave"
               :model-value="prop.cellar"
               @update:model-value="prop.cellar = $event"
               size="large"
@@ -686,6 +705,7 @@
             class="switch-item"
           >
             <el-switch
+              aria-label="Local vélo"
               :model-value="prop.bike_room"
               @update:model-value="prop.bike_room = $event"
               size="large"
@@ -694,6 +714,7 @@
           </div>
           <div v-if="isType('immeuble', 'inconnu')" class="switch-item">
             <el-switch
+              aria-label="Gardien"
               :model-value="prop.guardian"
               @update:model-value="prop.guardian = $event"
               size="large"
@@ -726,6 +747,7 @@
           <div class="card-content-grid">
             <div class="switch-item">
               <el-switch
+                aria-label="Mitoyenneté"
                 :model-value="hasAdjoining"
                 @update:model-value="prop.adjoining = $event"
                 size="large"
@@ -734,6 +756,7 @@
             </div>
             <div class="switch-item">
               <el-switch
+                aria-label="Sous-sol"
                 :model-value="prop.basement"
                 @update:model-value="prop.basement = $event"
                 size="large"
@@ -742,6 +765,7 @@
             </div>
             <div class="switch-item">
               <el-switch
+                aria-label="Dépendance"
                 :model-value="prop.dependency"
                 @update:model-value="prop.dependency = $event"
                 size="large"
@@ -750,6 +774,7 @@
             </div>
             <div class="switch-item">
               <el-switch
+                aria-label="Plain-pied"
                 :model-value="prop.ground"
                 @update:model-value="prop.ground = $event"
                 size="large"
@@ -1094,8 +1119,8 @@ function onNoUnit() {
 }
 
 .grid-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
   gap: var(--ion-space-4);
 }
 
@@ -1123,6 +1148,7 @@ function onNoUnit() {
 
 /* ── Deep overrides ── */
 :deep(.el-form-item) {
+  min-width: 0;
   display: flex;
   flex-direction: column;
 }
@@ -1156,9 +1182,6 @@ function onNoUnit() {
 }
 
 @media (max-width: 640px) {
-  .grid-row {
-    grid-template-columns: 1fr;
-  }
   .type-grid {
     grid-template-columns: repeat(2, 1fr);
   }

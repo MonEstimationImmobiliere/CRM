@@ -67,19 +67,58 @@
   margin: 0;
 }
 
-.el-dialog {
-  border-radius: 35px !important;
+.el-overlay .el-overlay-dialog {
+  display: flex;
+}
+
+.el-overlay-dialog > .el-dialog:not(.is-fullscreen) {
+  --dialog-edge: clamp(8px, 3vh, 24px);
+  display: flex;
+  flex-direction: column;
+  max-width: calc(100% - 2 * var(--dialog-edge));
+  max-height: calc(100vh - 2 * var(--dialog-edge));
+  max-height: calc(100dvh - 2 * var(--dialog-edge));
+  margin: auto;
+  padding: 0;
+  border-radius: var(--card-radius);
   overflow: hidden;
 }
 
-.el-dialog__header {
+.el-dialog .el-dialog__header,
+.el-dialog .el-dialog__footer {
+  flex: none;
   margin: 0;
-  padding: 1rem;
-  border-bottom: 0.063rem solid var(--light-gray);
+  padding: 14px 20px;
 }
 
-.el-dialog__body {
-  padding: 1rem;
+.el-dialog .el-dialog__header {
+  border-bottom: 1px solid var(--el-border-color-lighter);
+}
+
+.el-dialog .el-dialog__header.show-close {
+  padding-right: 52px;
+}
+
+.el-dialog .el-dialog__title {
+  font-weight: 600;
+}
+
+.el-dialog .el-dialog__body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: 18px 20px;
+}
+
+.el-dialog .el-dialog__footer {
+  border-top: 1px solid var(--el-border-color-lighter);
+}
+
+.el-overlay .el-message-box {
+  --el-messagebox-border-radius: var(--card-radius);
+  --el-messagebox-padding-primary: 18px;
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
 }
 
 .el-input__wrapper {

@@ -6,7 +6,7 @@
     :close-on-click-modal="false"
     @close="resetForm"
   >
-    <el-form ref="formRef" :model="form" :rules="rules" label-width="120px">
+    <el-form ref="formRef" :model="form" :rules="rules" label-position="top">
       <el-form-item label="Titre" prop="title">
         <el-input v-model="form.title" placeholder="Titre du rappel" />
       </el-form-item>

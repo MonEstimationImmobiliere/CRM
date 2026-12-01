@@ -3,7 +3,9 @@
     :model-value="visible"
     :title="editingReminder ? 'Modifier le rappel' : 'Nouveau rappel'"
     :width="isMobile ? '92%' : '600px'"
-    :fullscreen="false"
+    :close-on-click-modal="!saving"
+    :close-on-press-escape="!saving"
+    :show-close="!saving"
     @update:model-value="$emit('update:visible', $event)"
     @close="resetForm"
   >
@@ -63,7 +65,7 @@
 
     <template #footer>
       <div class="dialog-footer">
-        <el-button @click="$emit('update:visible', false)">Annuler</el-button>
+        <el-button :disabled="saving" @click="$emit('update:visible', false)">Annuler</el-button>
         <div class="footer-right">
           <el-button type="primary" :loading="saving" @click="handleSave">
             {{ editingReminder ? 'Sauvegarder' : 'Créer' }}

@@ -1,19 +1,15 @@
 <template>
   <div class="error-page">
-    <div class="hamburger-menu">
-      <button class="burger" data-state="closed" @click="toggleMenu">
+    <div class="hamburger-menu" @keydown.esc="closeMenu">
+      <button ref="menuButton" class="burger" :data-state="menuState" aria-label="Navigation"
+        aria-controls="error-navigation" :aria-expanded="menuState === 'open'" @click="toggleMenu">
         <span></span>
         <span></span>
         <span></span>
       </button>
-      <nav :data-state="menuState">
+      <nav id="error-navigation" :data-state="menuState" :inert="menuState !== 'open'">
         <ul>
           <li><RouterLink to="/" @click="closeMenu">Accueil</RouterLink></li>
-          <li>
-            <RouterLink to="/dashboard" @click="closeMenu"
-              >Dashboard</RouterLink
-            >
-          </li>
           <li>
             <RouterLink to="/reminders" @click="closeMenu">Rappels</RouterLink>
           </li>
@@ -784,21 +780,13 @@ import { useRouter } from 'vue-router';
 const router = useRouter();
 const menuState = ref('closed');
 
+const menuButton = ref<HTMLButtonElement | null>(null);
 const toggleMenu = () => {
-  const burger = document.querySelector('.burger');
-  if (menuState.value === 'closed') {
-    menuState.value = 'open';
-    burger?.setAttribute('data-state', 'open');
-  } else {
-    menuState.value = 'closed';
-    burger?.setAttribute('data-state', 'closed');
-  }
+  menuState.value = menuState.value === 'closed' ? 'open' : 'closed';
 };
-
 const closeMenu = () => {
   menuState.value = 'closed';
-  const burger = document.querySelector('.burger');
-  burger?.setAttribute('data-state', 'closed');
+  menuButton.value?.focus();
 };
 
 const goHome = () => {
@@ -808,6 +796,7 @@ const goHome = () => {
 let gsapScript: HTMLScriptElement | null = null;
 
 onMounted(() => {
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // Charger GSAP depuis CDN pour les animations
   gsapScript = document.createElement('script');
   gsapScript.src =
@@ -816,7 +805,6 @@ onMounted(() => {
     const gsap = (window as any).gsap;
     if (gsap) {
       // Initialiser les animations
-      gsap.set('svg', { visibility: 'visible' });
 
       gsap.to('#headStripe', {
         y: 0.5,
@@ -924,7 +912,7 @@ onUnmounted(() => {
 <style scoped lang="postcss">
 @import url('https://fonts.googleapis.com/css2?family=Work+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;1,300;1,400;1,500;1,600;1,700&display=swap');
 
-:root {
+.error-page {
   --blue: #002e51;
   --white: #fff;
   --green: #4bc372;
@@ -958,7 +946,6 @@ ul {
 
 svg {
   width: 100%;
-  visibility: hidden;
 }
 
 h1 {
@@ -1023,6 +1010,7 @@ p {
 
   & button {
     position: relative;
+    z-index: 2;
     width: 30px;
     height: 22px;
     border: none;
@@ -1066,7 +1054,7 @@ p {
 }
 
 nav {
-  position: absolute;
+  position: fixed;
   height: 100%;
   top: 0;
   left: 0;

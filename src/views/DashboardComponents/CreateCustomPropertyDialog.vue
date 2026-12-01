@@ -18,7 +18,7 @@
 
       <el-form
         :model="formData"
-        label-width="140px"
+        label-position="top"
         :rules="rules"
         ref="formRef"
       >
@@ -103,7 +103,7 @@
           </el-form-item>
 
           <el-row :gutter="20">
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="Surface (m²)" prop="surface">
                 <el-input-number
                   v-model="formData.surface"
@@ -112,7 +112,7 @@
                 />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="Terrain (m²)">
                 <el-input-number
                   v-model="formData.area"
@@ -124,7 +124,7 @@
           </el-row>
 
           <el-row :gutter="20">
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="Nombre de chambres">
                 <el-input-number
                   v-model="formData.bedrooms"
@@ -133,7 +133,7 @@
                 />
               </el-form-item>
             </el-col>
-            <el-col :span="12">
+            <el-col :xs="24" :sm="12">
               <el-form-item label="Nombre de SDB">
                 <el-input-number
                   v-model="formData.bathrooms"
@@ -249,7 +249,6 @@ interface ICustomPropertyForm {
 }
 
 const dashboardStore = useDashboardStore();
-const { selectedCity } = useDashboardStore();
 
 const propertyStore = usePropertyStore();
 
@@ -366,7 +365,7 @@ watch(
       if (searchParams) {
         formData.value.nom_voie = searchParams.street?.value || '';
         formData.value.code_postal = searchParams.city?.value || '';
-        formData.value.city = searchParams.city?.value || '';
+        formData.value.city = searchParams.city?.city || searchParams.city?.value || '';
         // L'id_fantoir_long sera généré par le store en fonction des données saisies
         formData.value.id_fantoir_long = '';
       }
@@ -444,8 +443,6 @@ const handleSave = async () => {
 
     saving.value = true;
 
-    formData.value.city = selectedCity?.value || '';
-
     // Créer la propriété personnalisée via le store dashboard
     const { favorite, ...propertyData } = formData.value;
     const createdProperty = await dashboardStore.createCustomProperty(propertyData as any);
@@ -475,17 +472,12 @@ const handleSave = async () => {
 </script>
 
 <style scoped>
-.custom-property-form {
-  max-height: 70vh;
-  overflow-y: auto;
-}
-
 .mb-4 {
   margin-bottom: 1rem;
 }
 
 :deep(.el-card__header) {
-  background-color: #f5f7fa;
+  background-color: var(--el-fill-color-light);
   font-weight: 600;
 }
 

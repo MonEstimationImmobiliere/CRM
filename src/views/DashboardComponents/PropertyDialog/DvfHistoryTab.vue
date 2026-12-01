@@ -374,7 +374,9 @@ async function detachBuildingSale(row: HistorySale) {
   const assignment = assignmentFor(row);
   if (!assignment) return;
   try {
-    await ElMessageBox.confirm('Détacher cette vente de l’unité ?', 'Confirmer le retrait');
+    await ElMessageBox.confirm('Détacher cette vente de l’unité ?', 'Confirmer le retrait', {
+      confirmButtonText: 'Détacher la vente', cancelButtonText: 'Annuler',
+    });
   } catch { return; }
   managing.value = true;
   message.value = '';
@@ -430,6 +432,7 @@ async function attach(sale: LinkedSale) {
   try {
     await ElMessageBox.confirm(saleLabel + explanation, 'Confirmer le rattachement', {
       type: oldLot ? 'warning' : 'info',
+      cancelButtonText: 'Annuler',
       confirmButtonText: oldLot ? 'Associer et corriger le lot' : 'Associer la vente',
     });
   } catch { return; }
@@ -440,7 +443,9 @@ async function attach(sale: LinkedSale) {
 
 async function remove(key: string) {
   try {
-    await ElMessageBox.confirm('Détacher cette vente de l’unité ?', 'Confirmer le retrait');
+    await ElMessageBox.confirm('Détacher cette vente de l’unité ?', 'Confirmer le retrait', {
+      confirmButtonText: 'Détacher la vente', cancelButtonText: 'Annuler',
+    });
   } catch { return; }
   await changeLink(() => apiService.delete<LinkedSale[]>(`${endpoint.value}/${key}`));
 }

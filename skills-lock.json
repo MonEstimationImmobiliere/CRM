@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "skills": {
+    "summarize-pr": {
+      "source": "mellamopablo/skills",
+      "sourceType": "github",
+      "skillPath": "skills/summarize-pr/SKILL.md",
+      "computedHash": "39fd7adbdb43e4a016f7e5c4fdc74a3f0b0efad520810eeac26de5505224d970"
+    }
+  }
+}

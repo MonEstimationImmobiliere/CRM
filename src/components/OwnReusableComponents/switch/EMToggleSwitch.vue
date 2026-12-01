@@ -9,6 +9,7 @@
         type="checkbox"
         class="toggle-input"
         :checked="modelValue"
+        :aria-label="accessibleLabel"
         :disabled="disabled"
         @change="handleChange"
       />
@@ -25,6 +26,7 @@
 interface Props {
   modelValue: boolean;
   label?: string;
+  accessibleLabel?: string;
   labelPosition?: 'left' | 'right';
   disabled?: boolean;
 }

@@ -1,5 +1,3 @@
-import { useDashboardStore } from '@/stores/dashboard';
-
 /**
  * Utilitaires partagés pour les propriétés (tags, ville, etc.).
  * Utilisés dans FavoritesCards, FavoritesTable, et potentiellement d'autres composants.
@@ -25,18 +23,9 @@ export function getPropertyTypeTagType(
   }
 }
 
-/** Retourne la ville d'une propriété avec fallback sur la ville sélectionnée dans le dashboard */
 export function getPropertyCity(property: {
   city?: string | null;
-  [key: string]: unknown;
+  nom_commune?: string | null;
 }): string {
-  if (property.city) return property.city;
-
-  const dashboardStore = useDashboardStore();
-  const selectedCity = dashboardStore.selectedCity as Record<
-    string,
-    unknown
-  > | null;
-
-  return (selectedCity?.city as string) || 'Non renseigné';
+  return property.city || property.nom_commune || '';
 }

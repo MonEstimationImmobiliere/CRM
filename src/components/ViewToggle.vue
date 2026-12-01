@@ -1,25 +1,18 @@
 <template>
-  <div class="view-controls">
-    <div class="layoutContainer">
-      <div class="viewSelector">
-        <div
-          v-for="option in options"
-          :key="option.value"
-          class="grid-container"
-          :class="{ disabled: option.disabled }"
-          role="button"
-          tabindex="0"
-          :aria-label="option.label"
-          :aria-pressed="modelValue === option.value"
-          @click="select(option)"
-          @keydown.enter="select(option)"
-        >
-          <el-icon class="view-icon" :class="{ active: modelValue === option.value }">
-            <component :is="option.icon" />
-          </el-icon>
-        </div>
-      </div>
-    </div>
+  <div class="view-controls" role="group" aria-label="Mode d’affichage">
+    <button
+      v-for="option in options"
+      :key="option.value"
+      type="button"
+      class="view-option"
+      :disabled="option.disabled"
+      :aria-label="option.label"
+      :aria-pressed="modelValue === option.value"
+      @click="select(option)"
+    >
+      <el-icon aria-hidden="true"><component :is="option.icon" /></el-icon>
+      <span>{{ option.label }}</span>
+    </button>
   </div>
 </template>
 
@@ -50,76 +43,52 @@ const select = (option: ViewToggleOption) => {
 
 <style scoped>
 .view-controls {
-  background-color: #eeeeee;
-  padding: 14px 26px;
-  border-radius: 35px;
-}
-
-.viewSelector {
-  display: flex;
-  gap: 12px;
+  display: inline-flex;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  max-width: 100%;
+  background: var(--el-fill-color-light);
+  border: 1px solid var(--el-border-color-lighter);
+  border-radius: 10px;
 }
 
-.layoutContainer {
-  display: flex;
+.view-option {
+  display: inline-flex;
+  align-items: center;
   justify-content: center;
-  max-width: 200px;
-  margin: 0 auto;
-}
-
-.grid-container {
+  gap: 6px;
+  min-height: 32px;
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font: inherit;
+  font-size: 13px;
   cursor: pointer;
-  padding: 8px 12px;
-  border: 2px solid #337ecc;
-  border-radius: 8px;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  transition: all 0.3s ease;
-  background: white;
 }
 
-.grid-container:hover {
-  background-color: #f5f7fa;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 8px rgba(51, 126, 204, 0.2);
+.view-option:hover:enabled {
+  background: var(--el-bg-color);
 }
 
-.view-icon {
-  font-size: 20px;
-  color: #909399;
-  transition:
-    color 0.3s,
-    transform 0.3s;
+.view-option[aria-pressed='true'] {
+  background: var(--el-bg-color);
+  color: #214fa8;
+  border-color: var(--el-border-color);
+  font-weight: 600;
 }
 
-.view-icon:hover {
-  transform: scale(1.1);
-}
-
-.view-icon.active {
-  color: #337ecc;
-  transform: scale(1.1);
-}
-
-.grid-container.disabled {
-  opacity: 0.4;
+.view-option:disabled {
+  opacity: .5;
   cursor: not-allowed;
-  pointer-events: none;
 }
 
-@media (max-width: 768px) {
-  .view-controls {
-    padding: 8px 14px;
-  }
-
-  .grid-container {
-    padding: 6px 10px;
-  }
-
-  .view-icon {
-    font-size: 16px;
+@media (pointer: coarse) {
+  .view-option {
+    min-height: 44px;
   }
 }
 </style>

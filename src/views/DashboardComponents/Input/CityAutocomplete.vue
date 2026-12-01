@@ -1,12 +1,13 @@
 <template>
   <DynamicLabelUI
+    v-slot="{ inputId }"
     v-model="displayValue"
     text="Ville"
-    color="#aaa"
-    activeColor="#409EFF"
+    color="#59677a"
+    activeColor="#245ac4"
   >
     <el-autocomplete
-      id="autocomplete"
+      :id="inputId"
       size="large"
       v-model="displayValue"
       :fetch-suggestions="queryCities"

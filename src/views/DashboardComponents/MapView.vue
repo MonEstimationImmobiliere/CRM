@@ -38,6 +38,7 @@
 
       <aside
         class="map-side-panel"
+        aria-label="Détails de la carte"
         :class="{
           empty: !showStreetSummary && !showCommuneSummary && !selectedMapItem && !selectedMapItems.length,
           'prospection-address-panel': showCompactAddress,
@@ -79,6 +80,7 @@
           <button
             v-if="selectedMapItem || selectedMapItems.length"
             class="side-close"
+            aria-label="Fermer les détails de la carte"
             title="Fermer"
             @click="closeSidePanel"
           >
@@ -2795,7 +2797,7 @@ setupWatchers();
   position: relative;
   min-width: 0;
   overflow: hidden;
-  max-height: 73vh;
+  --map-height: min(700px, 73vh);
   border-radius: 18px;
 }
 
@@ -2810,7 +2812,7 @@ setupWatchers();
 .map-wrapper {
   position: relative;
   width: 100%;
-  height: 700px;
+  height: var(--map-height);
   max-width: 100%;
   overflow: hidden;
   border-radius: 18px;
@@ -2822,7 +2824,7 @@ setupWatchers();
 }
 
 .map-side-panel {
-  height: 700px;
+  height: var(--map-height);
   overflow-y: auto;
   background: #ffffff;
   border-radius: 18px;
@@ -2844,7 +2846,7 @@ setupWatchers();
 .return-to-city {
   background: transparent;
   border: 0;
-  color: var(--el-text-color-secondary);
+  color: var(--ion-text-color-link);
   cursor: pointer;
   font: inherit;
   font-size: 0.875rem;
@@ -3302,6 +3304,10 @@ setupWatchers();
 @media (max-width: 1100px) {
   .map-layout {
     grid-template-columns: 1fr;
+  }
+
+  .map-wrapper {
+    height: clamp(260px, 48vh, 460px);
   }
 
   .map-side-panel {

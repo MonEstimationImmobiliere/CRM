@@ -93,14 +93,16 @@ const handleClear = () => {
 <template>
   <div class="floating-label-wrapper">
     <DynamicLabelUI
+      v-slot="{ inputId }"
       :model-value="displayValue"
       @update:model-value="displayValue = $event"
       text="Numéro"
-      color="#aaa"
-      activeColor="#409EFF"
+      color="#59677a"
+      activeColor="#245ac4"
       :disabled="!idFantoir"
     >
       <el-autocomplete
+        :id="inputId"
         v-model="displayValue"
         size="large"
         :fetch-suggestions="queryNumero"

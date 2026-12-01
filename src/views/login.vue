@@ -15,6 +15,8 @@ interface LoginForm {
   showPassword: boolean;
 }
 
+//  username: 'henry@test.com',
+//   password: 'bite',
 const refForm = ref<ComponentPublicInstance<FormInstance> | null>(null);
 const form = reactive<LoginForm>({
   username: 'henry@test.com',
@@ -92,11 +94,11 @@ function login() {
 <template>
   <main class="main">
     <section class="login-wrapper">
-      <h2 class="title">Mon estimation immobilière.fr</h2>
-      <h3 class="subtitle">Connexion</h3>
-      <el-form ref="refForm" label-width="0" :model="form" class="login-form shadow" size="large">
-        <el-form-item prop="username" :rules="[{ required: true, message: 'username!' }]">
-          <el-input v-model="form.username">
+      <h1 class="title">Mon estimation immobilière.fr</h1>
+      <h2 class="subtitle">Connexion</h2>
+      <el-form ref="refForm" label-position="top" @submit.prevent="login" :model="form" class="login-form shadow" size="large">
+        <el-form-item prop="username" label="Adresse e-mail" :rules="[{ required: true, message: 'Saisissez votre adresse e-mail.' }]">
+          <el-input v-model="form.username" autocomplete="username" inputmode="email" autocapitalize="none">
             <template #prefix>
               <el-icon size="1.1rem">
                 <User />
@@ -104,32 +106,37 @@ function login() {
             </template>
           </el-input>
         </el-form-item>
-        <el-form-item prop="password" :rules="[{ required: true, message: 'password!' }]">
-          <el-input v-model="form.password" :type="form.showPassword ? 'text' : 'password'">
+        <el-form-item prop="password" label="Mot de passe" :rules="[{ required: true, message: 'Saisissez votre mot de passe.' }]">
+          <el-input v-model="form.password" autocomplete="current-password" :type="form.showPassword ? 'text' : 'password'">
             <template #prefix>
               <el-icon size="1.1rem">
                 <Lock />
               </el-icon>
             </template>
             <template #suffix>
-              <el-icon size="1.1rem" @click="form.showPassword = !form.showPassword">
-                <component :is="form.showPassword ? View : Hide" />
-              </el-icon>
+              <button
+                type="button"
+                class="password-toggle"
+                :aria-label="form.showPassword ? 'Masquer le mot de passe' : 'Afficher le mot de passe'"
+                @click="form.showPassword = !form.showPassword"
+              >
+                <el-icon aria-hidden="true"><component :is="form.showPassword ? Hide : View" /></el-icon>
+              </button>
             </template>
           </el-input>
         </el-form-item>
         <el-form-item prop="remember" style="margin-bottom: 0.5rem">
-          <el-checkbox v-model="form.remember" label="se souvenir" />
+          <el-checkbox v-model="form.remember" label="Se souvenir de moi" />
         </el-form-item>
         <ElButton
           type="primary"
           style="width: 100%"
           size="large"
           :loading="loading.login"
-          @click="login"
-          >ok
+          native-type="submit"
+          >Se connecter
         </ElButton>
-        <div v-if="loginError" class="error-message">{{ loginError }}</div>
+        <div v-if="loginError" class="error-message" role="alert">{{ loginError }}</div>
       </el-form>
     </section>
   </main>
@@ -137,9 +144,10 @@ function login() {
 <style scoped lang="postcss">
 .main {
   background-image: linear-gradient(-170deg, #44cee9, #2b74c1);
-  width: 100vw;
-  height: 100vh;
-  overflow: hidden;
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding-block: 24px;
   position: relative;
   display: flex;
   justify-content: center;
@@ -147,7 +155,6 @@ function login() {
   flex-direction: column;
 
   & .login-wrapper {
-    margin-top: -10rem;
     padding: 0 1rem;
 
     & .title {
@@ -159,7 +166,7 @@ function login() {
     & .login-form {
       background-color: var(--white);
       padding: 2rem 1.5rem;
-      width: min(25rem, 90vw);
+      width: min(360px, 90vw);
       border-radius: 0.5rem;
 
       & .wrapper-remember {
@@ -167,6 +174,17 @@ function login() {
       }
     }
   }
+}
+
+.password-toggle {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  background: transparent;
+  color: var(--el-text-color-regular);
+  cursor: pointer;
 }
 
 .error-message {

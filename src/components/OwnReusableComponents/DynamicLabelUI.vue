@@ -1,6 +1,6 @@
 <template>
   <div class="dynamic-label-wrapper" :class="{ disabled: isDisabled }">
-    <label :class="{ active: isFocused || modelValue }" :style="labelStyle">
+    <label :for="inputId" :class="{ active: isFocused || modelValue }" :style="labelStyle">
       {{ text }}
     </label>
     <div
@@ -8,13 +8,13 @@
       @focusout="!isDisabled && (isFocused = false)"
       style="width: 100%;"
     >
-      <slot />
+      <slot :input-id="inputId" />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref, computed, useId } from 'vue';
 
 interface Props {
   modelValue?: string | number;
@@ -26,6 +26,7 @@ interface Props {
 
 const props = defineProps<Props>();
 
+const inputId = useId();
 const isFocused = ref(false);
 
 const labelStyle = computed(() => {

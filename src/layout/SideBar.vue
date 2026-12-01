@@ -8,7 +8,7 @@
       :defaultOpeneds="defaultOpeneds"
       :collapseTransition="false"
     >
-      <template v-for="route in routesList" key="index">
+      <template v-for="route in routesList" :key="route.path">
         <MenuItemNav :route="route" :basePath="route.path"> </MenuItemNav>
       </template>
     </ElMenu>
@@ -16,10 +16,10 @@
   <div class="SideBar-logout-container">
     <el-popover placement="top" :width="280" trigger="click" popper-class="user-profile-popover">
       <template #reference>
-        <div class="sidebar-user-trigger">
+        <button type="button" class="sidebar-user-trigger" aria-label="Mon profil">
           <el-icon class="user-avatar-icon"><Avatar /></el-icon>
           <span v-show="!sidebarRelated?.collapsed" class="user-trigger-name">{{ user.name }}</span>
-        </div>
+        </button>
       </template>
 
       <div class="user-profile-card">
@@ -133,8 +133,8 @@ const getNavIcon = (item: RouteMeta | undefined) => {
   if (!item || (item && !item.icon)) return null;
   return (
     <SidebarElIcon
-      size="0.9rem"
-      style="margin-right: 10px; padding: 0.5rem; border-radius: 0.3rem; box-shadow: 0 1.25rem 1.68rem #0000000d; width: auto; height: auto;"
+      size="18"
+      class="sidebar-nav-icon"
     >
       {typeof item.icon === 'string' ? (
         <SidebarSvgIcon iconName={item.icon as string} />
@@ -245,7 +245,28 @@ function getOnlyChildPath(parentRoute: RouteRecordRaw): RouteRecordRaw {
   background-color: #ffffff;
 }
 
+.menu-vertical .el-icon.sidebar-nav-icon:not(.el-sub-menu__icon-arrow) {
+  margin-inline-end: 10px;
+  padding: 6px;
+  width: auto;
+  height: auto;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  color: inherit;
+}
+
+.menu-vertical .el-menu-item.is-active {
+  background: var(--el-color-primary-light-9);
+  color: var(--ion-text-color-link);
+  font-weight: 600;
+}
+
 .sidebar-user-trigger {
+  border: 0;
+  background: transparent;
+  min-width: 0;
+  font: inherit;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -261,7 +282,7 @@ function getOnlyChildPath(parentRoute: RouteRecordRaw): RouteRecordRaw {
 
 .user-avatar-icon {
   font-size: 20px;
-  color: #626aef;
+  color: var(--ion-text-color-link);
 }
 
 .user-trigger-name {

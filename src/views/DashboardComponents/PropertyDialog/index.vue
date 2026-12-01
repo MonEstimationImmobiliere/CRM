@@ -3,77 +3,43 @@
     <el-drawer
       :model-value="store.isDialogVisible"
       :before-close="closeDialog"
-      :size="isMobile ? '98%' : '40%'"
+      size="min(100%, clamp(38rem, 42vw, 54rem))"
       :show-close="false"
-      modal-class="darker-drawer-overlay"
-      :style="{
-        borderRadius: '20px 0 0 0',
-        height: '98%',
-        bottom: 0,
-        backgroundColor: 'var(--ion-background-color)',
-        top: 'unset',
-        '--el-drawer-padding-primary': '0',
-      }"
+      class="property-drawer"
     >
       <template #header="{ titleId }">
         <div class="header-container">
-          <button
-            type="button"
-            class="el-button el-button--default app-button empty-default-slot icon-only squared border"
+          <el-button
+            circle
+            :icon="Close"
+            :loading="saveInProgress"
+            aria-label="Fermer la fiche"
+            title="Fermer la fiche"
             @click="closeDialog()"
-          >
-            <span>
-              <div class="icon-wrapper" style="width: 16px; height: 16px">
-                <svg
-                  xmlns="http://www.w3.org/2000/svg"
-                  fill="currentColor"
-                  viewBox="0 0 24 24"
-                  class="icon icon start fill"
-                  style="--icon-size: 16px"
-                >
-                  <path
-                    d="M14.3 12.18a.24.24 0 0 1 0-.35l9.26-9.27a1.49 1.49 0 0 0 0-2.12 1.51 1.51 0 0 0-2.12 0L12.18 9.7a.25.25 0 0 1-.36 0L2.56.44a1.51 1.51 0 0 0-2.12 0 1.49 1.49 0 0 0 0 2.12l9.26 9.27a.24.24 0 0 1 0 .35L.44 21.44a1.49 1.49 0 0 0 0 2.12 1.51 1.51 0 0 0 2.12 0l9.26-9.26a.25.25 0 0 1 .36 0l9.26 9.26a1.51 1.51 0 0 0 2.12 0 1.49 1.49 0 0 0 0-2.12Z"
-                  />
-                </svg>
-              </div>
-            </span>
-          </button>
-
-          <div></div>
-
-          <h4 :id="titleId" class="title-header">{{ dialogTitle }}</h4>
-
-          <div class="header-actions">
-            <el-button @click="toggleFavorite" size="small" circle>
-              <el-icon>
-                <StarFilled
-                  v-if="
-                    store.isFavorite(store.selectedProperty)
-                  "
-                  style="color: #f56c6c"
-                />
-                <Star v-else style="color: #909399" />
-              </el-icon>
-            </el-button>
+          />
+          <div class="property-heading">
+            <h2 :id="titleId" class="title-header">{{ dialogTitle }}</h2>
+            <p v-if="store.selectedProperty?.unit?.apart_number">
+              Appartement {{ store.selectedProperty.unit.apart_number }}
+            </p>
           </div>
+          <el-button
+            circle
+            :icon="isFavorite ? StarFilled : Star"
+            aria-label="Favori"
+            :aria-pressed="isFavorite"
+            :title="isFavorite ? 'Retirer des favoris' : 'Ajouter aux favoris'"
+            @click="toggleFavorite"
+          />
         </div>
       </template>
-
-      <div class="property-debug">
-        <span>Property ID: {{ store.selectedProperty?.id ?? '—' }}</span>
-        <span>Unit ID: {{ store.selectedProperty?.unit_id ?? '—' }}</span>
-        <span>Row type: {{ store.selectedProperty?.row_type ?? '—' }}</span>
-
-        <span v-if="(store.selectedProperty as any)?.unit?.apart_number">
-          Appartement: {{ (store.selectedProperty as any).unit.apart_number }}
-        </span>
-      </div>
 
       <el-form
         v-if="store.selectedProperty"
         :model="store.selectedProperty"
-        label-width="180px"
+        label-position="top"
         class="property-form"
+        @keydown.enter="handleFieldEnter"
         @submit.prevent
       >
         <el-tabs v-model="activeTab" class="property-tabs">
@@ -137,14 +103,14 @@
     />
 
     <UnitDialog v-model="showUnitDialog" :editing-unit="editingUnit" :initial-values="dvfUnitDraft?.sale"
-      :saving="savingDvfUnit" @save="handleSaveUnit" />
+      :saving="savingUnit" @save="handleSaveUnit" />
   </Teleport>
 </template>
 
 <script setup lang="ts">
-import { computed, ref, watch, nextTick, onMounted, onUnmounted } from 'vue';
-import { ElForm, ElIcon, ElButton, ElDrawer, ElMessage, ElTabs, ElTabPane } from 'element-plus';
-import { Star, StarFilled } from '@element-plus/icons-vue';
+import { computed, ref, watch, nextTick } from 'vue';
+import { ElForm, ElButton, ElDrawer, ElMessage, ElTabs, ElTabPane } from 'element-plus';
+import { Close, Star, StarFilled } from '@element-plus/icons-vue';
 import { usePropertyStore } from '@/stores/propertyHome';
 import { useDashboardStore } from '@/stores/dashboard';
 import { useProspectionScopeStore } from '@/stores/prospectionScope';
@@ -164,12 +130,10 @@ import ReminderFormDialog from '@/views/Reminders/components/ReminderFormDialog.
 import { useRemindersStore } from '@/stores/reminders';
 import UnitDialog from '../UnitDialog.vue';
 import type { DvfUnitDraft } from '@/types/unit';
-import useDeviceBreakpoints from '@/composables/isMobile';
-
-const { isMobile } = useDeviceBreakpoints();
 
 const store = usePropertyStore();
 const dashboardStore = useDashboardStore();
+const isFavorite = computed(() => store.isFavorite(store.selectedProperty));
 function refreshUnitDvf() {
   dashboardStore.lastSearchParams = null;
   void dashboardStore.querySearchAddress();
@@ -187,7 +151,7 @@ const showUnitDialog = ref(false);
 const showReminderDialog = ref(false);
 const editingUnit = ref<any | null>(null);
 const dvfUnitDraft = ref<{ parentId: number; sale: DvfUnitDraft }>();
-const savingDvfUnit = ref(false);
+const savingUnit = ref(false);
 const unitDvfRevision = ref(0);
 
 watch(showUnitDialog, opened => {
@@ -582,14 +546,14 @@ const updateUnit = async (payload: any) => {
 
 const handleSaveUnit = async (payload: any) => {
   const draft = dvfUnitDraft.value;
-  if (savingDvfUnit.value) return;
+  if (savingUnit.value) return;
+  savingUnit.value = true;
   try {
     if (draft) {
       const parent = store.selectedProperty;
       if (!parent || Number(parent.id) !== draft.parentId) {
         throw new Error('L’immeuble sélectionné a changé. Rouvrez la vente depuis son historique.');
       }
-      savingDvfUnit.value = true;
       await UnitService.save({
         ...buildUnitPayload(payload, parent),
         dvf_sale_key: draft.sale.key,
@@ -617,7 +581,7 @@ const handleSaveUnit = async (payload: any) => {
     );
     if (draft && error?.response?.status === 409) unitDvfRevision.value++;
   } finally {
-    if (draft) savingDvfUnit.value = false;
+    savingUnit.value = false;
   }
 };
 
@@ -643,115 +607,102 @@ const toggleFavorite = async () => {
   }
 };
 
-const handleKeyDown = (e: KeyboardEvent) => {
-  if (store.isDialogVisible && e.key === 'Enter') {
-    const target = e.target as HTMLElement;
-
-    if (activeTab.value === 'automatic-estimate' || target.tagName.toLowerCase() === 'textarea' || target.closest('.prospection-section')) {
-      return;
-    }
-
-    e.preventDefault();
-    closeDialog();
-  }
-};
-
-onMounted(() => {
-  window.addEventListener('keydown', handleKeyDown);
-});
-
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeyDown);
-});
+function handleFieldEnter(event: KeyboardEvent) {
+  const field = event.target;
+  if (event.defaultPrevented || event.isComposing || !(field instanceof HTMLInputElement)) return;
+  if (!['text', 'number', 'tel', 'email'].includes(field.type)) return;
+  if (activeTab.value === 'automatic-estimate' || field.closest(
+    '.prospection-section, .el-select, .el-autocomplete, .el-date-editor, [role="combobox"]'
+  )) return;
+  event.preventDefault();
+  void closeDialog();
+}
 </script>
 
 <style scoped>
 .property-form {
-  margin-bottom: var(--ion-space-6);
-  background-color: var(--ion-background-color-primary);
-  gap: var(--ion-space-5);
-  display: flex;
-  flex-direction: column;
-  height: 97%;
+  min-height: 100%;
+  background: var(--ion-background-color-secondary);
 }
 
 :deep(.el-tabs__header) {
   margin: 0;
-  padding: 0 var(--ion-space-5);
-  background-color: var(--ion-background-color);
-  border-bottom: var(--ion-border-1) solid var(--ion-card-border-color);
+  padding-inline: clamp(12px, 3vw, 24px);
+  background: var(--ion-background-color);
+  border-bottom: 1px solid var(--ion-card-border-color);
 }
 
 :deep(.el-tabs__content) {
-  padding: var(--ion-space-5);
+  padding: clamp(12px, 3vw, 24px);
 }
 
 :deep(.el-tab-pane) {
   display: flex;
   flex-direction: column;
-  gap: var(--ion-space-5);
+  gap: var(--ion-space-4);
 }
 
 :deep(.el-tabs__item) {
-  font-weight: 500;
-  font-size: var(--ion-text-base);
-  padding: 0 var(--ion-space-6);
-  height: var(--ion-space-12);
-  line-height: var(--ion-space-12);
-  color: var(--ion-text-color);
+  padding-inline: 14px;
+  height: 44px;
+  font-size: 13px;
+  color: var(--ion-text-color-secondary);
 }
 
 :deep(.el-tabs__item.is-active) {
-  color: var(--ion-text-color);
+  color: var(--ion-text-color-link);
   font-weight: var(--ion-font-semibold);
 }
 
 :deep(.el-tabs__active-bar) {
-  background-color: var(--ion-text-color);
-  height: var(--ion-border-3);
-}
-
-.title-header {
-  font-size: var(--ion-text-lg);
-  font-weight: 600;
-  color: var(--ion-text-color);
-  text-align: center;
-  white-space: pre-line;
+  background: var(--ion-text-color-link);
 }
 
 .header-container {
-  display: flex;
-  justify-content: space-between;
-  background-color: var(--ion-background-color);
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
-  padding-top: var(--ion-space-5);
+  gap: 12px;
   width: 100%;
-  padding: 20px;
-  border-radius: 20px 20px 0 0;
+  padding: 16px clamp(12px, 3vw, 24px) 8px;
 }
 
-.header-actions {
-  display: flex;
-  gap: var(--ion-space-3);
-  align-items: center;
+.header-container .el-button {
+  width: 40px;
+  height: 40px;
 }
 
-:deep(.el-drawer.ltr) {
-  top: unset !important;
+.header-container [aria-pressed="true"] {
+  color: var(--ion-text-color-link);
+}
+
+.property-heading {
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.title-header {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: var(--ion-text-lg);
+  line-height: 1.3;
+  font-weight: var(--ion-font-semibold);
+}
+
+.property-heading p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ion-text-color-secondary);
 }
 </style>
 
 <style>
-.darker-drawer-overlay {
-  background-color: rgba(0, 0, 0, 0.75) !important;
+.el-drawer.property-drawer {
+  --el-drawer-padding-primary: 0;
+  background: var(--ion-background-color);
 }
 
-.property-debug {
-  display: flex;
-  gap: 12px;
-  justify-content: center;
-  font-size: 12px;
-  color: #64748b;
-  margin-top: 6px;
+.property-drawer .el-drawer__header {
+  margin: 0;
 }
 </style>

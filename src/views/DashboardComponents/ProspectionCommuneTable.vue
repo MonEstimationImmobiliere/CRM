@@ -9,23 +9,25 @@
       :data="rows"
       row-key="id_fantoir"
       class="modern-property-table"
-      row-class-name="custom-row"
-      max-height="calc(100vh - 320px)"
+      aria-label="Rues de la commune"
+      :scrollbar-tabindex="0"
+      :scrollbar-always-on="isMobile"
+      max-height="max(240px, calc(100vh - 320px))"
       :default-sort="sort ?? undefined"
       @sort-change="saveSort"
     >
-      <el-table-column label="Ville" prop="nom_commune" sortable min-width="155">
-        <template #default="{ row }">{{ [row.code_postal, row.nom_commune].filter(Boolean).join(' ') }}</template>
-      </el-table-column>
       <el-table-column label="Rue" prop="nom_voie" sortable min-width="175">
         <template #default="{ row }">
           <button type="button" class="rueClickable" @click.stop="emit('select-street', row)">{{ row.nom_voie }}</button>
         </template>
       </el-table-column>
-      <el-table-column label="Biens" prop="total" sortable :sort-by="row => row.total ?? -1" min-width="85">
+      <el-table-column label="Ville" prop="nom_commune" sortable min-width="155">
+        <template #default="{ row }">{{ [row.code_postal, row.nom_commune].filter(Boolean).join(' ') }}</template>
+      </el-table-column>
+      <el-table-column label="Biens" prop="total" align="right" sortable :sort-by="row => row.total ?? -1" min-width="92">
         <template #default="{ row }">{{ row.total ?? '—' }}</template>
       </el-table-column>
-      <el-table-column label="Prix au m²" prop="median" sortable :sort-by="row => row.median ?? -1" min-width="135">
+      <el-table-column label="Prix au m²" prop="median" align="right" sortable :sort-by="row => row.median ?? -1" min-width="135">
         <template #default="{ row }">
           <DvfMarketTooltip :details="row.tooltip">{{ row.median == null ? '—' : `${formatPrice(row.median)} / m²` }}</DvfMarketTooltip>
           <small v-if="row.indicative && row.median !== null" class="limited-sample">
@@ -40,10 +42,10 @@
       <el-table-column label="Dernière vente" prop="latestDate" sortable :sort-by="row => row.latestDate ?? ''" min-width="138">
         <template #default="{ row }">{{ formatDateShort(row.latestDate) || '—' }}</template>
       </el-table-column>
-      <el-table-column label="Prix vendu" prop="latestPrice" sortable :sort-by="row => row.latestPrice ?? -1" min-width="125">
+      <el-table-column label="Prix vendu" prop="latestPrice" align="right" sortable :sort-by="row => row.latestPrice ?? -1" min-width="125">
         <template #default="{ row }">{{ row.latestPrice == null ? '—' : formatCurrency(row.latestPrice) }}</template>
       </el-table-column>
-      <el-table-column label="Écart commune" prop="difference" sortable :sort-by="row => row.difference ?? -1" min-width="144">
+      <el-table-column label="Écart commune" prop="difference" align="right" sortable :sort-by="row => row.difference ?? -1" min-width="144">
         <template #default="{ row }">
           <DvfMarketTooltip :details="row.difference == null ? undefined : row.tooltip">
             {{ row.referenceCommune ? 'Réf. commune' : row.difference == null ? '—' : percent.format(row.difference) }}
@@ -51,13 +53,13 @@
           <small v-if="row.indicative && row.difference !== null" class="limited-sample">Indicatif</small>
         </template>
       </el-table-column>
-      <el-table-column label="Prospection" prop="coverage" sortable :sort-by="row => row.coverage ?? -1" min-width="123">
+      <el-table-column label="Prospection" prop="coverage" align="right" sortable :sort-by="row => row.coverage ?? -1" min-width="123">
         <template #default="{ row }"><ProspectionProgressBadge :count="row.count" /></template>
       </el-table-column>
-      <el-table-column fixed="right" class-name="action-column-right" label="Actions" min-width="91">
+      <el-table-column v-if="!isMobile" fixed="right" class-name="action-column-right" label="Actions" min-width="91">
         <template #default="{ row }">
           <div class="action-buttons">
-            <el-button type="primary" size="small" @click.stop="emit('select-street', row)">Ouvrir</el-button>
+            <el-button plain size="small" :aria-label="`Ouvrir ${row.nom_voie}`" @click.stop="emit('select-street', row)">Ouvrir</el-button>
           </div>
         </template>
       </el-table-column>
@@ -67,6 +69,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import useDeviceBreakpoints from '@/composables/isMobile';
 import type { DvfStatistics } from '@/api/dvf-statistics.service';
 import { formatCurrency, formatDateShort, formatPrice } from '@/helpers/intl';
 import type { IAddressGrouped } from '@/types/address';
@@ -75,6 +78,7 @@ import { communeStreetPrice } from '@/utils/dvfResidentialComparison';
 import ProspectionProgressBadge from './ProspectionProgressBadge.vue';
 import DvfMarketTooltip from './DvfMarketTooltip.vue';
 
+const { isMobile } = useDeviceBreakpoints();
 const props = defineProps<{
   streets: IAddressGrouped[];
   progress: ProspectionProgress | null;
@@ -110,7 +114,7 @@ function saveSort({ prop, order }: { prop?: string; order?: 'ascending' | 'desce
 
 <style scoped>
 .property-table-container {
-  --prospection-dot-size: 14px;
+  --prospection-dot-size: 8px;
   max-width: 100%;
   min-width: 0;
   overflow-x: auto;
@@ -121,10 +125,9 @@ function saveSort({ prop, order }: { prop?: string; order?: 'ascending' | 'desce
   width: 100%;
   border-radius: var(--table-radius);
   overflow: hidden;
-  box-shadow: var(--table-shadow);
-  border: 1px solid #c4c3c3;
-  font-weight: 600;
-  color: #303030;
+  border: 1px solid var(--table-border-color);
+  color: var(--el-text-color-primary);
+  font-variant-numeric: tabular-nums;
 }
 
 .modern-property-table :deep(tr) {
@@ -142,19 +145,14 @@ function saveSort({ prop, order }: { prop?: string; order?: 'ascending' | 'desce
   padding: var(--table-cell-padding);
 }
 
+.modern-property-table :deep(th .cell) {
+  padding-inline: 6px;
+  white-space: nowrap;
+}
+
 .modern-property-table :deep(.el-table__body td) {
   padding: var(--table-cell-padding);
   border-bottom: 1px solid var(--table-border-color);
-}
-
-.modern-property-table :deep(.el-table__row.custom-row) {
-  transition: all 0.3s ease;
-}
-
-.modern-property-table :deep(.el-table__row.custom-row:hover) {
-  background-color: var(--table-row-hover) !important;
-  transform: var(--btn-hover-translate);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 .rueClickable {
@@ -164,7 +162,7 @@ function saveSort({ prop, order }: { prop?: string; order?: 'ascending' | 'desce
   font: inherit;
   font-weight: 600;
   text-align: left;
-  color: #3b82f6;
+  color: #245ac4;
   cursor: pointer;
   transition: color 0.2s ease;
 }
@@ -186,11 +184,6 @@ function saveSort({ prop, order }: { prop?: string; order?: 'ascending' | 'desce
   transition: all 0.3s ease;
 }
 
-.action-buttons :deep(.el-button:hover) {
-  transform: var(--btn-hover-translate);
-  box-shadow: var(--btn-hover-shadow);
-}
-
 @media (max-width: 768px) {
   .modern-property-table :deep(.el-table__header th),
   .modern-property-table :deep(.el-table__body td) {
@@ -204,8 +197,15 @@ function saveSort({ prop, order }: { prop?: string; order?: 'ascending' | 'desce
   font-size: 13px;
 }
 
-.limited-sample {
+.modern-property-table small {
   display: block;
+  margin-top: 3px;
+  color: #59677a;
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.modern-property-table small.limited-sample {
   color: #92400e;
 }
 </style>

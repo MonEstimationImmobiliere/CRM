@@ -1,22 +1,22 @@
 <template>
-  <nav class="bottom-menu-mobile">
-    <button
+  <nav class="bottom-menu-mobile" aria-label="Navigation principale">
+    <RouterLink
       v-for="item in navItems"
       :key="item.path"
       class="bottom-menu-item"
       :class="{ 'is-active': isActive(item.path) }"
-      @click="navigate(item.path)"
+      :to="item.path"
     >
       <el-icon class="bottom-menu-icon">
         <component :is="item.icon" v-if="item.icon" />
       </el-icon>
       <span class="bottom-menu-label">{{ item.label }}</span>
-    </button>
+    </RouterLink>
 
     <!-- User avatar item -->
     <el-popover placement="top" :width="280" trigger="click" popper-class="user-profile-popover">
       <template #reference>
-        <button class="bottom-menu-item">
+        <button type="button" class="bottom-menu-item" aria-label="Mon profil">
           <el-icon class="bottom-menu-icon" style="color: inherit">
             <Avatar />
           </el-icon>
@@ -120,10 +120,6 @@ function isActive(itemPath: string): boolean {
   return route.path === itemPath || route.path.startsWith(itemPath + '/');
 }
 
-function navigate(path: string): void {
-  router.push(path);
-}
-
 function logout(): void {
   user.logout().finally(() => {
     router.replace('/login');
@@ -168,13 +164,14 @@ watch(
 
 .bottom-menu-item {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   height: 60px;
   text-decoration: none;
-  color: #86868b;
+  color: var(--el-text-color-regular);
   transition: color 0.2s;
   cursor: pointer;
   background: none;
@@ -182,7 +179,7 @@ watch(
   padding: 0;
 
   &.is-active {
-    color: #626aef;
+    color: var(--ion-text-color-link);
   }
 
   &:hover:not(.is-active) {
@@ -196,7 +193,10 @@ watch(
 }
 
 .bottom-menu-label {
-  font-size: 10px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 11px;
   font-weight: 500;
   white-space: nowrap;
 }

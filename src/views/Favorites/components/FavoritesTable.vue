@@ -39,7 +39,7 @@
     <!-- Surface -->
     <template #cell-surface="{ row }">
       <div class="surface-info">
-        <span class="surface-value">{{ row.surface || 0 }} m²</span>
+        <span class="surface-value">{{ row.surface == null ? 'Non renseignée' : row.surface + ' m²' }}</span>
       </div>
     </template>
 
@@ -54,7 +54,7 @@
 
 <script setup lang="ts">
 import { formatPrice } from '@/helpers/intl';
-import { getPropertyTypeTagType } from '@/utils/propertyHelpers';
+import { getPropertyCity, getPropertyTypeTagType } from '@/utils/propertyHelpers';
 import EMTableWithCard from '@/components/OwnReusableComponents/table/EMTableWithCard.vue';
 import type { ColumnDefinition, TableAction } from '@/components/OwnReusableComponents/table/types';
 
@@ -109,7 +109,7 @@ const getFullAddress = (row: any): string => {
   if (row.rep) parts.push(row.rep);
   if (row.nom_voie) parts.push(row.nom_voie);
 
-  const cityLine = `${row.code_postal ?? ''} ${row.city ?? ''}`.trim();
+  const cityLine = `${row.code_postal ?? ''} ${getPropertyCity(row)}`.trim();
   if (cityLine) parts.push(cityLine);
 
   return parts.join(' ') || 'Adresse non renseignée';

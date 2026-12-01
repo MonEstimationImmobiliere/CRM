@@ -22,12 +22,15 @@ const sidebarRelated = inject<Layout.SidebarRelated>('sidebarRelated');
   </header>
   <header v-else>
     <section>
-      <ElIcon
+      <button
+        type="button"
+        :aria-label="sidebarRelated?.collapsed ? 'Déployer le menu' : 'Réduire le menu'"
+        :aria-expanded="!sidebarRelated?.collapsed"
         :class="['icon-sidebar-trigger', sidebarRelated?.collapsed && 'collapsed']"
         @click="sidebarRelated && (sidebarRelated.collapsed = !sidebarRelated.collapsed)"
       >
-        <Fold />
-      </ElIcon>
+        <ElIcon aria-hidden="true"><Fold /></ElIcon>
+      </button>
       <BreadCrumb :withIcons="true"></BreadCrumb>
     </section>
   </header>
@@ -117,12 +120,28 @@ header section:last-of-type {
 }
 
 .icon-sidebar-trigger {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  border-radius: 6px;
   cursor: pointer;
   margin-right: 1.2rem;
   font-size: 1.6rem;
 }
 
-.icon-sidebar-trigger.collapsed {
+.icon-sidebar-trigger:hover {
+  background: var(--el-fill-color);
+}
+
+.icon-sidebar-trigger:focus-visible {
+  outline-offset: -2px;
+}
+
+.icon-sidebar-trigger.collapsed .el-icon {
   transform: rotate(180deg);
 }
 </style>

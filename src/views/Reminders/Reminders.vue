@@ -3,13 +3,13 @@
     <!-- Mobile Header -->
     <div v-if="isMobile" class="mobile-header-reminders">
       <div class="mobile-header-top">
-        <h2>Mes Rappels</h2>
+        <h1>Mes rappels</h1>
         <ViewToggle v-model="currentRemindersView" :options="viewOptions" />
       </div>
 
       <DashboardAgencyScopeSelect v-model="dashboardStore.reminderAddressScope" label="Périmètre des rappels" />
 
-      <el-radio-group v-model="completedFilter" class="mobile-completed-toggle">
+      <el-radio-group v-model="completedFilter" class="mobile-completed-toggle" aria-label="Statut des rappels">
         <el-radio-button :label="false">À faire</el-radio-button>
         <el-radio-button :label="true">Terminé</el-radio-button>
       </el-radio-group>
@@ -23,7 +23,7 @@
     <!-- Desktop Header -->
     <EMCard v-else class="headerFilterInfoContainer" :border-hover="false">
       <div class="headerTopRow">
-        <h2>Mes Rappels</h2>
+        <h1>Mes rappels</h1>
 
         <div class="headerRightContainer">
           <ViewToggle v-model="currentRemindersView" :options="viewOptions" />
@@ -35,7 +35,7 @@
         <DashboardAgencyScopeSelect v-model="dashboardStore.reminderAddressScope" label="Périmètre des rappels" />
 
         <!-- Completed / À faire toggle -->
-        <el-radio-group v-model="completedFilter" class="completed-toggle">
+        <el-radio-group v-model="completedFilter" class="completed-toggle" aria-label="Statut des rappels">
           <el-radio-button :label="false">À faire</el-radio-button>
           <el-radio-button :label="true">Terminé</el-radio-button>
         </el-radio-group>
@@ -61,14 +61,19 @@
       class="reminders-list"
       :class="{ 'reminders-list--calendar': currentRemindersView === 'calendar' }"
     >
-      <el-card v-if="filteredReminders.length === 0" class="empty-state">
+      <p v-if="remindersStore.loading" role="status">Chargement des rappels…</p>
+      <el-card v-else-if="remindersStore.scopeLoadFailed" class="empty-state">
+        <p role="status">Impossible de charger les rappels.</p>
+        <el-button @click="loadScopedReminders">Réessayer</el-button>
+      </el-card>
+      <el-card v-else-if="filteredReminders.length === 0 && currentRemindersView !== 'calendar'" class="empty-state">
         <div class="empty-content">
           <el-icon class="empty-icon"><Document /></el-icon>
           <h3>Aucun rappel trouvé</h3>
-          <p>{{ emptyMessage }}</p>
-          <el-button type="primary" @click="showCreateDialog = true" style="margin-top: 16px">
+          <p>{{ completedFilter ? "Aucun rappel terminé dans ce périmètre." : emptyMessage }}</p>
+          <el-button v-if="!completedFilter" type="primary" @click="openNewReminderDialog" style="margin-top: 16px">
             <el-icon><Plus /></el-icon>
-            Créer mon premier rappel
+            Créer un rappel
           </el-button>
         </div>
       </el-card>
@@ -137,6 +142,7 @@
         <!-- Completed toggle -->
         <template #cell-completed="{ row }">
           <EMToggleSwitch
+            :accessible-label="`Terminé · ${row.description || row.title}`"
             :model-value="isReminderCompleted(row)"
             @update:model-value="(val: boolean) => updateStatus(row, val ? 'completed' : 'todo')"
           />
@@ -145,6 +151,7 @@
         <!-- Sharing toggle -->
         <template #cell-sharing="{ row }">
           <EMToggleSwitch
+            :accessible-label="`Partagé · ${row.description || row.title}`"
             :model-value="!!row.sharing"
             @update:model-value="(val: boolean) => updateSharing(row, val)"
           />
@@ -564,9 +571,9 @@ const updateSharing = async (reminder: Reminder, sharing: boolean) => {
 };
 
 const viewOptions = [
-  { value: 'table', label: 'Vue tableau', icon: DataBoard },
-  { value: 'card', label: 'Vue cartes', icon: Grid },
-  { value: 'calendar', label: 'Vue calendrier', icon: CalendarIcon },
+  { value: 'table', label: 'Tableau', icon: DataBoard },
+  { value: 'card', label: 'Fiches', icon: Grid },
+  { value: 'calendar', label: 'Calendrier', icon: CalendarIcon },
 ];
 
 const currentRemindersView = computed({
@@ -678,7 +685,7 @@ const goToMap = async (reminder: Reminder) => {
 
 .headerTopRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   width: 100%;
   gap: 20px;
@@ -730,8 +737,8 @@ const goToMap = async (reminder: Reminder) => {
 .empty-state {
   text-align: center;
   padding: 80px 20px;
-  background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-  border: 2px dashed #cbd5e1;
+  background: var(--el-bg-color);
+  border: 1px solid var(--table-border-color);
   border-radius: var(--card-radius);
 }
 
@@ -783,7 +790,7 @@ const goToMap = async (reminder: Reminder) => {
   justify-content: space-between;
 }
 
-.mobile-header-top h2 {
+.mobile-header-top h1 {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;

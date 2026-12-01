@@ -217,7 +217,7 @@ const cardStyles = computed(() => {
 
 /* Border */
 .em-card.with-border {
-  border: var(--ion-border-1) solid var(--ion-input-border-color);
+  border: var(--ion-border-1) solid var(--ion-card-border-color);
 }
 
 .em-card.with-border.border-hover:hover {
@@ -405,20 +405,15 @@ const cardStyles = computed(() => {
   border-radius: 0 0 var(--ion-radius-3xl) var(--ion-radius-3xl);
 }
 
-/* Responsive */
-@media (max-width: 1450px) {
-  .em-card-header h2 {
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    overflow: hidden;
-    flex: 1;
-    min-width: 0;
+@media (max-width: 768px) {
+  .header-content {
+    flex-wrap: wrap;
+    gap: var(--ion-space-2);
   }
-}
 
-@media (max-width: 1250px) {
-  .em-card-header h2 {
-    display: none;
+  .header-left {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 }
 </style>

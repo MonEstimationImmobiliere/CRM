@@ -3,11 +3,12 @@
     <!-- Mobile Header -->
     <div v-if="isMobile" class="mobile-header-favorites">
       <div class="mobile-header-top">
-        <h2>Mes Favoris</h2>
+        <h1>Mes favoris</h1>
         <ViewToggle v-model="currentFavoritesView" :options="viewOptions" />
       </div>
       <el-select
         v-model="selectedCity"
+        aria-label="Filtrer par ville"
         placeholder="Filtrer par ville"
         clearable
         class="mobile-filter-select"
@@ -16,6 +17,7 @@
       </el-select>
       <el-select
         v-model="selectedPropertyType"
+        aria-label="Filtrer par type"
         placeholder="Filtrer par type"
         clearable
         class="mobile-filter-select"
@@ -27,7 +29,7 @@
     <!-- Desktop Header -->
     <EMCard v-else class="headerFilterInfoContainer" :border-hover="false">
       <div class="headerTopRow">
-        <h2>Mes Propriétés Favorites</h2>
+        <h1>Mes favoris</h1>
         <div class="headerRightContainer">
           <ViewToggle v-model="currentFavoritesView" :options="viewOptions" />
         </div>
@@ -38,6 +40,7 @@
           <div class="city-filter">
             <el-select
               v-model="selectedCity"
+              aria-label="Filtrer par ville"
               placeholder="Filtrer par ville"
               clearable
               class="filter-select"
@@ -48,6 +51,7 @@
           <div class="type-filter">
             <el-select
               v-model="selectedPropertyType"
+              aria-label="Filtrer par type"
               placeholder="Filtrer par type"
               clearable
               class="filter-select"
@@ -64,7 +68,15 @@
       </div>
     </EMCard>
 
-    <div v-if="filteredFavorites.length === 0 && favorites.length > 0" class="empty-state">
+    <p v-if="loadingFavorites && !favorites.length" class="loading-container" role="status">
+      Chargement des favoris…
+    </p>
+    <div v-else-if="favoritesUnavailable && !favorites.length" class="empty-state">
+      <el-empty description="Impossible de charger les favoris.">
+        <el-button @click="loadFavorites">Réessayer</el-button>
+      </el-empty>
+    </div>
+    <div v-else-if="filteredFavorites.length === 0 && favorites.length > 0" class="empty-state">
       <el-empty description="Aucune propriété trouvée pour ces filtres">
         <el-button type="primary" @click="clearFilters"> Effacer les filtres </el-button>
       </el-empty>
@@ -141,28 +153,28 @@ const selectedPropertyType = ref<string>('');
 const favorites = computed(() => store.favoriteAddresses);
 const favoritesViewType = computed(() => store.favoritesViewType);
 
-onMounted(async () => {
+const loadingFavorites = ref(true);
+const favoritesUnavailable = ref(false);
+
+async function loadFavorites() {
+  loadingFavorites.value = true;
+  favoritesUnavailable.value = false;
   try {
     await store.loadFavoriteAddresses();
-  } catch (error) {
-    ElMessage({
-      message: 'Erreur lors du chargement des favoris',
-      type: 'error',
-      duration: 3000,
-    });
+  } catch {
+    favoritesUnavailable.value = true;
+    if (favorites.value.length) ElMessage.error('Impossible d’actualiser les favoris.');
+  } finally {
+    loadingFavorites.value = false;
   }
-});
+}
+
+onMounted(loadFavorites);
 
 watch(
   () => store.isDialogVisible,
-  async (isVisible, wasVisible) => {
-    if (wasVisible && !isVisible) {
-      try {
-        await store.loadFavoriteAddresses();
-      } catch (error) {
-        ElMessage.error('Erreur lors du rafraîchissement des favoris');
-      }
-    }
+  (isVisible, wasVisible) => {
+    if (wasVisible && !isVisible) void loadFavorites();
   }
 );
 
@@ -324,8 +336,8 @@ const saveReminder = async (form: ReminderFormData, editingReminder: any | null)
 };
 
 const viewOptions = [
-  { value: 'table', label: 'Vue tableau', icon: DataBoard },
-  { value: 'card', label: 'Vue cartes', icon: Grid },
+  { value: 'table', label: 'Tableau', icon: DataBoard },
+  { value: 'card', label: 'Fiches', icon: Grid },
 ];
 
 const currentFavoritesView = computed({
@@ -346,7 +358,7 @@ const currentFavoritesView = computed({
 
 .headerTopRow {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   width: 100%;
   gap: 20px;
@@ -396,7 +408,8 @@ const currentFavoritesView = computed({
 }
 
 .loading-container {
-  margin: 40px 0;
+  margin: 24px 0;
+  color: var(--el-text-color-regular);
 }
 
 .empty-state {
@@ -430,7 +443,7 @@ const currentFavoritesView = computed({
   justify-content: space-between;
 }
 
-.mobile-header-top h2 {
+.mobile-header-top h1 {
   margin: 0;
   font-size: 1.25rem;
   font-weight: 700;

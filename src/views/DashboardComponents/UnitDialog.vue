@@ -8,7 +8,7 @@
     :show-close="!saving"
     destroy-on-close
   >
-    <el-form :model="form" label-width="140px">
+    <el-form :model="form" label-position="top">
       <el-form-item label="Type d'unité">
         <el-select
           v-model="form.unit_type"

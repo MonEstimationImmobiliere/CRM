@@ -4,66 +4,14 @@
       <div class="headerTopRow">
         <div class="modeBar" aria-label="Modes de travail" role="group">
           <button
+            v-for="mode in workModes"
+            :key="mode.value"
+            type="button"
             class="modePill"
-            :class="{ active: dashboardStore.activeMainMode === 'prospection' }"
-            @click="dashboardStore.setMainMode('prospection')"
+            :aria-pressed="dashboardStore.activeMainMode === mode.value"
+            @click="dashboardStore.setMainMode(mode.value)"
           >
-            <span class="modeDot prospection"></span>
-            Prospection
-          </button>
-
-          <button
-            class="modePill"
-            :class="{ active: dashboardStore.activeMainMode === 'favorites' }"
-            @click="dashboardStore.setMainMode('favorites')"
-          >
-            <span class="modeDot favoris"></span>
-            Favoris
-          </button>
-
-          <button
-            class="modePill"
-            :class="{ active: dashboardStore.activeMainMode === 'estimations' }"
-            @click="dashboardStore.setMainMode('estimations')"
-          >
-            <span class="modeDot estimations"></span>
-            Estimations
-          </button>
-
-          <button
-            class="modePill"
-            :class="{ active: dashboardStore.activeMainMode === 'rappels' }"
-            @click="dashboardStore.setMainMode('rappels')"
-          >
-            <span class="modeDot rappels"></span>
-            Rappels
-          </button>
-
-          <button
-            class="modePill"
-            :class="{ active: dashboardStore.activeMainMode === 'maj' }"
-            @click="dashboardStore.setMainMode('maj')"
-            >
-            <span class="modeDot maj"></span>
-            MAJ
-          </button>
-
-          <button
-            class="modePill"
-            :class="{ active: dashboardStore.activeMainMode === 'dpe' }"
-            @click="dashboardStore.setMainMode('dpe')"
-            >
-            <span class="modeDot dpe"></span>
-            DPE
-          </button>
-
-          <button
-            class="modePill"
-            :class="{ active: dashboardStore.activeMainMode === 'dvf' }"
-            @click="dashboardStore.setMainMode('dvf')"
-            >
-            <span class="modeDot dvf"></span>
-            DVF
+            {{ mode.label }}
           </button>
         </div>
         <div class="headerRightContainer">
@@ -106,6 +54,7 @@
               v-model="selectedOwnerName"
               clearable
               size="large"
+              aria-label="Nom du propriétaire"
               placeholder="Nom du propriétaire"
               @keyup.enter="dashboardStore.querySearchAddress()"
             />
@@ -229,6 +178,13 @@
         @select-street="handleGroupedStreetClick"
         @select-numero="handleTableNumeroClick"
       />
+      <div
+        v-else-if="!isLoading && dashboardStore.activeMainMode === 'prospection' && !selectedCodeInsee && !dashboardStore.selectedOwnerName.trim()"
+        class="empty-state"
+      >
+        <p class="empty-state-title">Rechercher des biens</p>
+        <p class="empty-state-subtitle">Sélectionnez une ville ou recherchez un propriétaire par son nom.</p>
+      </div>
       <div v-else-if="!isLoading && dashboardStore.isDataLoaded" class="empty-state">
         <el-icon class="empty-state-icon"><Search /></el-icon>
         <p class="empty-state-title">Aucun résultat correspondant</p>
@@ -338,6 +294,16 @@ import type { ReminderFormData } from './Reminders/components/ReminderFormDialog
       STORES
 ------------------------------------ */
 const store = usePropertyStore();
+const workModes = [
+  { value: 'prospection', label: 'Prospection' },
+  { value: 'favorites', label: 'Favoris' },
+  { value: 'estimations', label: 'Estimations' },
+  { value: 'rappels', label: 'Rappels' },
+  { value: 'maj', label: 'MAJ' },
+  { value: 'dpe', label: 'DPE' },
+  { value: 'dvf', label: 'DVF' },
+] as const;
+
 const dashboardStore = useDashboardStore();
 const userStore = useUserStore();
 const mapView = ref<InstanceType<typeof MapView> | null>(null);
@@ -873,11 +839,11 @@ const hasGeographicFilters = computed(() =>
 const viewOptions = computed(() => [
   {
     value: 'table',
-    label: 'Vue tableau',
+    label: 'Tableau',
     icon: DataBoard,
     disabled: dashboardStore.isMapOnlyMode,
   },
-  { value: 'map', label: 'Vue carte', icon: Location },
+  { value: 'map', label: 'Carte', icon: Location },
 ]);
 
 /* ------------------------------------
@@ -1023,6 +989,7 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
 
 .modeBar {
   flex-wrap: nowrap;
+  gap: 2px;
   overflow-x: auto;
   padding-block: 4px;
 }
@@ -1087,65 +1054,33 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
 }
 
 .modePill {
-  display: inline-flex;
   flex: 0 0 auto;
-  align-items: center;
-  gap: 8px;
-  border: none;
-  background: #f3f4f6;
-  color: #374151;
-  padding: 10px 16px;
-  border-radius: 999px;
-  font-size: 14px;
-  font-weight: 600;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 1px solid transparent;
+  border-radius: var(--btn-radius);
+  background: transparent;
+  color: var(--el-text-color-regular);
+  font: inherit;
+  font-weight: 550;
   cursor: pointer;
-  white-space: nowrap;
-  transition: all 0.2s ease;
 }
 
 .modePill:hover {
-  background: #e5e7eb;
+  background: var(--el-fill-color-light);
 }
 
-.modePill.active {
-  background: #2563eb;
+.modePill[aria-pressed='true'] {
+  background: #245ac4;
   color: white;
-  box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
 }
 
-.modeDot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  flex-shrink: 0;
+.modePill:focus-visible {
+  outline-offset: -3px;
 }
 
-.modePill.active .modeDot {
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
-}
-
-.modeDot.prospection {
-  background: #3b82f6;
-}
-
-.modeDot.favoris {
-  background: #f97316;
-}
-
-.modeDot.estimations {
-  background: #9333ea;
-}
-
-.modeDot.rappels {
-  background: #06b6d4;
-}
-
-.modeDot.dpe {
-  background: #10b981;
-}
-
-.modeDot.dvf {
-  background: #ef4444;
+.modePill[aria-pressed='true']:focus-visible {
+  outline-color: white;
 }
 
 .modeSelect {
@@ -1153,9 +1088,7 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
   max-width: 100%;
 }
 
-.modeDot.maj {
-  background: #8b5cf6;
-}
+
 .dashboardContainer {
   max-width: 100%;
   min-width: 0;
@@ -1191,7 +1124,7 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
 
 .empty-state-subtitle {
   font-size: 14px;
-  color: #9ca3af;
+  color: #59677a;
   margin: 0;
   max-width: 360px;
 }
@@ -1199,12 +1132,23 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
 /* ── Mobile responsive ──────────────────────────────────────── */
 @media (max-width: 768px) {
   .headerTopRow {
-    gap: 8px;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .headerRightContainer {
+    justify-self: start;
+  }
+  .modeFilters {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .modeFilters > *,
+  .modeFilters .input-cell,
+  .modeFilters :deep(.el-select) {
+    width: 100%;
+    min-width: 0;
   }
 
-  .headerRightContainer :deep(.view-controls) {
-    padding-inline: 8px;
-  }
 
   .modePill {
     padding: 8px 12px;

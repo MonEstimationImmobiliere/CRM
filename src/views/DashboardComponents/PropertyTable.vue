@@ -11,12 +11,12 @@
         <!-- Header: address + type icon -->
         <div class="pcm-header">
           <div class="pcm-address">
-            <span class="pcm-numero" @click.stop="handleNumeroClick(row)">
+            <button type="button" class="pcm-numero" @click.stop="handleNumeroClick(row)">
               {{ (row as any).numero }} {{ (row as any).rep || '' }}
-            </span>
-            <span class="pcm-street" @click.stop="handleStreetClick(row)">
+            </button>
+            <button type="button" class="pcm-street" @click.stop="handleStreetClick(row)">
               {{ (row as any).nom_voie }}
-            </span>
+            </button>
             <span class="pcm-city">
               {{ (row as any).nom_commune }} {{ (row as any).code_postal }}
             </span>
@@ -124,7 +124,8 @@
           <div class="pcm-actions" v-if="!cityOnly">
             <PropertyReminderActions v-if="(row as any).tableReminders?.length"
               :reminders="(row as any).tableReminders" @edit-reminder="emit('edit-reminder', $event)" />
-            <el-button v-if="!isEstimationMode" @click.stop="toggleFavorite(row)" size="small" circle>
+            <el-button v-if="!isEstimationMode" aria-label="Favori" :aria-pressed="store.isFavorite(row)"
+              @click.stop="toggleFavorite(row)" size="small" circle>
               <el-icon>
                 <StarFilled
                   v-if="store.isFavorite(row)"
@@ -169,15 +170,15 @@
         :sort-orders="['ascending', 'descending', null]"
       >
         <template #default="{ row }">
-          <span class="numeroClickable" @click.stop="handleNumeroClick(row)">
+          <button type="button" class="numeroClickable" @click.stop="handleNumeroClick(row)">
             {{ row.numero }} {{ row.rep || '' }}
-          </span>
+          </button>
         </template>
       </el-table-column>
 
       <el-table-column label="Rue" prop="nom_voie" sortable min-width="120">
         <template #default="{ row }">
-          <span class="rueClickable" @click.stop="handleStreetClick(row)"> {{ row.nom_voie }}</span>
+          <button type="button" class="rueClickable" @click.stop="handleStreetClick(row)"> {{ row.nom_voie }}</button>
         </template>
       </el-table-column>
 
@@ -327,7 +328,8 @@
           <div class="action-buttons">
             <PropertyReminderActions v-if="row.tableReminders?.length"
               :reminders="row.tableReminders" @edit-reminder="emit('edit-reminder', $event)" />
-            <el-button v-if="!isEstimationMode" @click.stop="toggleFavorite(row)" size="small" circle>
+            <el-button v-if="!isEstimationMode" aria-label="Favori" :aria-pressed="store.isFavorite(row)"
+              @click.stop="toggleFavorite(row)" size="small" circle>
               <el-icon>
                 <StarFilled
                   v-if="store.isFavorite(row)"
@@ -711,9 +713,10 @@ function getDisplayType(row: any): string {
   border-radius: var(--table-radius);
   overflow: hidden;
   box-shadow: var(--table-shadow);
-  border: 1px solid #c4c3c3;
-  font-weight: 600;
-  color: #303030;
+  border: 1px solid var(--table-border-color);
+  font-variant-numeric: tabular-nums;
+  font-weight: 400;
+  color: var(--el-text-color-primary);
 }
 
 :deep(.el-table) {
@@ -740,14 +743,11 @@ function getDisplayType(row: any): string {
 }
 
 :deep(.el-table__row.custom-row) {
-  transition: all 0.3s ease;
   cursor: pointer;
 }
 
 :deep(.el-table__row.custom-row:hover) {
   background-color: var(--table-row-hover) !important;
-  transform: var(--btn-hover-translate);
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
 }
 
 :deep(.el-table__body td) {
@@ -792,16 +792,23 @@ function getDisplayType(row: any): string {
 
 :deep(.el-button) {
   border-radius: var(--btn-radius);
-  transition: all 0.3s ease;
 }
 
-:deep(.el-button:hover) {
-  transform: var(--btn-hover-translate);
-  box-shadow: var(--btn-hover-shadow);
+.rueClickable,
+.numeroClickable,
+.pcm-numero,
+.pcm-street {
+  background: none;
+  border: 0;
+  padding: 0;
+  text-align: start;
+  font-family: inherit;
+  font-size: inherit;
+  line-height: inherit;
 }
 
 .rueClickable {
-  color: #3b82f6;
+  color: var(--ion-text-color-link);
   cursor: pointer;
   font-weight: 600;
   transition: color 0.2s ease;
@@ -813,7 +820,7 @@ function getDisplayType(row: any): string {
 }
 
 .numeroClickable {
-  color: #3b82f6;
+  color: var(--ion-text-color-link);
   font-weight: 600;
   font-size: 16px;
   cursor: pointer;
@@ -907,14 +914,14 @@ function getDisplayType(row: any): string {
 .pcm-numero {
   font-weight: 700;
   font-size: 16px;
-  color: #3b82f6;
+  color: var(--ion-text-color-link);
   cursor: pointer;
 }
 
 .pcm-street {
   font-weight: 600;
   font-size: 14px;
-  color: #3b82f6;
+  color: var(--ion-text-color-link);
   cursor: pointer;
   white-space: nowrap;
   overflow: hidden;

@@ -28,6 +28,7 @@ export const useRemindersStore = defineStore('reminders', () => {
   const reminders = ref<Reminder[]>([]);
   const agencyReminders = ref<Reminder[]>([]);
   const loading = ref(false);
+  const scopeLoadFailed = ref(false);
   const selectedReminder = ref<Reminder | null>(null);
   const remindersViewType = ref<'table' | 'card' | 'calendar'>('table');
 
@@ -41,6 +42,7 @@ export const useRemindersStore = defineStore('reminders', () => {
   const invalidateCache = () => {
     scopeRequest++;
     scopeCache.clear();
+    scopeLoadFailed.value = false;
     loading.value = false;
   };
   watch(() => user.token, () => {
@@ -348,6 +350,7 @@ export const useRemindersStore = defineStore('reminders', () => {
 
   const loadRemindersByScope = async (scope: ReminderScope, options?: ReminderScopeOptions) => {
     const request = ++scopeRequest;
+    scopeLoadFailed.value = false;
     const key = buildCacheKey(scope, options);
 
     // Serve from cache if available — no network round-trip needed
@@ -367,7 +370,10 @@ export const useRemindersStore = defineStore('reminders', () => {
       scopeCache.set(key, normalised);
       reminders.value = normalised;
     } catch {
-      if (request === scopeRequest) reminders.value = [];
+      if (request === scopeRequest) {
+        reminders.value = [];
+        scopeLoadFailed.value = true;
+      }
     } finally {
       if (request === scopeRequest) loading.value = false;
     }
@@ -378,6 +384,7 @@ export const useRemindersStore = defineStore('reminders', () => {
     reminders,
     agencyReminders,
     loading,
+    scopeLoadFailed,
     selectedReminder,
     remindersViewType,
 
