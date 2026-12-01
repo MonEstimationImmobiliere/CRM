@@ -9,3 +9,20 @@
 .bg-red {
   background-color: '#ff0000';
 }
+
+.modern-property-table .el-table__cell.action-column-right {
+  border-inline-start: 1px solid var(--table-border-color);
+}
+
+.modern-property-table .el-table__body td.action-column-right {
+  background-color: var(--el-bg-color);
+}
+
+.modern-property-table tr:hover > td.action-column-right,
+.modern-property-table tr.hover-row > td.action-column-right {
+  background-color: var(--table-row-hover);
+}
+
+.modern-property-table .el-table__header th.action-column-right {
+  background-color: #f7f7f7;
+}

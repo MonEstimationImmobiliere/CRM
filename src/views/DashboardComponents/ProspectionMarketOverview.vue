@@ -8,6 +8,7 @@
       </template>
     </div>
     <p class="progress" :title="active.place">
+      <span class="progress-dot" :style="{ backgroundColor: prospectionColor(active.count) }" aria-hidden="true" />
       <template v-if="active.count"><strong>{{ number.format(active.count.prospected) }} sur {{ number.format(active.count.total) }}</strong>
         prospectés <span>({{ prospectionPercent(active.count) }})</span></template>
       <template v-else>Progression indisponible</template>
@@ -41,7 +42,7 @@
 import { computed, ref, watch } from 'vue';
 import { InfoFilled } from '@element-plus/icons-vue';
 import { formatDateShort } from '@/helpers/intl';
-import { prospectionPercent, type ProspectionCount } from '@/utils/prospectionProgress';
+import { prospectionColor, prospectionPercent, type ProspectionCount } from '@/utils/prospectionProgress';
 import type { DvfTooltip } from '@/utils/dvfResidentialComparison';
 import type { DvfStatistics } from '@/api/dvf-statistics.service';
 
@@ -89,6 +90,7 @@ const detailLines = computed(() => active.value?.details?.lines
 .scope button, .open-price { border: 0; cursor: pointer; background: transparent; }
 .scope button { border-radius: 5px; }
 .scope button[aria-pressed='true'] { background: white; color: #173a68; box-shadow: 0 1px 3px #16253829; font-weight: 600; }
+.progress-dot { display: inline-block; width: 11px; height: 11px; margin-right: 5px; border-radius: 50%; }
 .progress span { color: #566575; }
 .market-price { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
 .open-price { display: inline-flex; align-items: baseline; gap: 6px; padding: 5px 0; font: inherit; color: #245594; }

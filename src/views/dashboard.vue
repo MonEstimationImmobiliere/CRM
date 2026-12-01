@@ -11,6 +11,7 @@
             :aria-pressed="dashboardStore.activeMainMode === mode.value"
             @click="dashboardStore.setMainMode(mode.value)"
           >
+            <span class="mode-dot" :style="{ backgroundColor: mode.color }" aria-hidden="true" />
             {{ mode.label }}
           </button>
         </div>
@@ -115,19 +116,13 @@
     </EMCard>
 
     <ProspectionMarketOverview
-      v-if="dashboardStore.activeMainMode === 'prospection' && selectedCity && viewType === 'table'"
+      v-if="dashboardStore.activeMainMode === 'prospection' && selectedCity"
       :key="JSON.stringify([selectedCodeInsee, selectedCodeIdFantoir])"
       :rows="overviewRows"
       :period="prospectionTableStatistics?.period"
       :loading="prospectionStatisticsLoading"
       :failed="prospectionStatisticsFailed"
     />
-    <div v-else-if="dashboardStore.activeMainMode === 'prospection' && selectedCity" class="prospection-overview">
-      <span>Commune <ProspectionProgressBadge :count="dashboardStore.prospectionProgress?.commune ?? null" show-counts /></span>
-      <span v-if="selectedCodeIdFantoir">Rue <ProspectionProgressBadge :count="streetProspectionProgress" show-counts /></span>
-      <span v-if="selectedProspectionAddressKey">Adresse <ProspectionProgressBadge :count="addressProspectionProgress" show-counts /></span>
-    </div>
-
     <!-- TABLE DES ADRESSES -->
     <div
       v-if="
@@ -241,7 +236,6 @@ import { computed, nextTick, onMounted, ref, watch } from 'vue';
 import { ElMessage } from 'element-plus';
 import { DataBoard, Location, Search } from '@element-plus/icons-vue';
 import ViewToggle from '@/components/ViewToggle.vue';
-import ProspectionProgressBadge from './DashboardComponents/ProspectionProgressBadge.vue';
 import ProspectionScopeSelector from './DashboardComponents/ProspectionScopeSelector.vue';
 import DashboardAgencyScopeSelect from './DashboardComponents/DashboardAgencyScopeSelect.vue';
 import {
@@ -281,13 +275,13 @@ import type { ReminderFormData } from './Reminders/components/ReminderFormDialog
 ------------------------------------ */
 const store = usePropertyStore();
 const workModes = [
-  { value: 'prospection', label: 'Prospection' },
-  { value: 'favorites', label: 'Favoris' },
-  { value: 'estimations', label: 'Estimations' },
-  { value: 'rappels', label: 'Rappels' },
-  { value: 'maj', label: 'MAJ' },
-  { value: 'dpe', label: 'DPE' },
-  { value: 'dvf', label: 'DVF' },
+  { value: 'prospection', label: 'Prospection', color: '#3b82f6' },
+  { value: 'favorites', label: 'Favoris', color: '#f97316' },
+  { value: 'estimations', label: 'Estimations', color: '#9333ea' },
+  { value: 'rappels', label: 'Rappels', color: '#06b6d4' },
+  { value: 'maj', label: 'MAJ', color: '#8b5cf6' },
+  { value: 'dpe', label: 'DPE', color: '#10b981' },
+  { value: 'dvf', label: 'DVF', color: '#ef4444' },
 ] as const;
 
 const dashboardStore = useDashboardStore();
@@ -540,11 +534,6 @@ const showStreetMarketComparison = computed(() =>
 const statisticsCity = computed(() =>
   dashboardStore.activeMainMode === 'prospection' ? dashboardStore.selectedCodeInsee : '',
 );
-const statisticsInFlightCity = ref('');
-const statisticsRequestCity = computed(() =>
-  viewType.value === 'table' || statisticsInFlightCity.value === statisticsCity.value
-    ? statisticsCity.value : '',
-);
 const statisticsSnapshot = ref<{ city: string; data: DvfStatistics } | null>(null);
 const marketStatisticsByCity = ref(new Map<string, DvfStatistics>());
 const marketStatisticsCities = computed(() => {
@@ -624,8 +613,7 @@ const communeMarketReference = computed(() => communeComparisonReference(prospec
 const prospectionStatisticsLoading = ref(false);
 const prospectionStatisticsFailed = ref(false);
 
-watch(statisticsRequestCity, async (city, _, onCleanup) => {
-  statisticsInFlightCity.value = '';
+watch(statisticsCity, async (city, _, onCleanup) => {
   prospectionStatisticsFailed.value = false;
   prospectionStatisticsLoading.value = false;
   if (!city || statisticsSnapshot.value?.city === city) return;
@@ -636,7 +624,6 @@ watch(statisticsRequestCity, async (city, _, onCleanup) => {
   }
   const request = new AbortController();
   onCleanup(() => request.abort());
-  statisticsInFlightCity.value = city;
   prospectionStatisticsLoading.value = true;
   try {
     const data = await getDvfStatistics(city, undefined, request.signal, true);
@@ -646,7 +633,6 @@ watch(statisticsRequestCity, async (city, _, onCleanup) => {
   } finally {
     if (!request.signal.aborted) {
       prospectionStatisticsLoading.value = false;
-      statisticsInFlightCity.value = '';
     }
   }
 }, { immediate: true });
@@ -921,38 +907,6 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
 </script>
 
 <style scoped>
-.prospection-overview {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 20px;
-  min-height: 20px;
-  margin: 8px 0 12px;
-  font-size: 13px;
-  line-height: 20px;
-}
-
-.prospection-overview > span,
-.prospection-overview-count {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.prospection-overview > span {
-  flex-wrap: wrap;
-  column-gap: 6px;
-  row-gap: 0;
-}
-
-.prospection-overview-price {
-  white-space: nowrap;
-}
-
-.prospection-overview-note {
-  color: #64748b;
-}
-
 .validationButtonContainer {
   gap: 20px;
   display: flex;
@@ -1052,7 +1006,20 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
   top: 0;
 }
 
+.mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.modePill[aria-pressed='true'] .mode-dot {
+  outline: 1px solid white;
+}
+
 .modePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   flex: 0 0 auto;
   min-height: 36px;
   padding: 6px 14px;

@@ -132,7 +132,7 @@ function saveSort({ prop, order }: { prop?: string; order?: 'ascending' | 'desce
 }
 
 .modern-property-table :deep(.el-table__header th) {
-  background: transparent;
+  background: #f7f7f7;
   color: #303030;
   font-weight: 600;
   padding: var(--table-cell-padding);

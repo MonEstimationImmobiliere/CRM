@@ -148,6 +148,8 @@
     <el-table
       v-else
       :key="dashboardStore.activeMainMode"
+      :scrollbar-tabindex="0"
+      scrollbar-always-on
       :data="filteredAddresses"
       :row-key="getRowKey"
       class="modern-property-table"
@@ -157,7 +159,7 @@
       @row-click="handleRowClick"
       @sort-change="handleSortChange"
     >
-      <el-table-column label="Ville" prop="city" sortable min-width="100">
+      <el-table-column label="Ville" prop="city" sortable min-width="185">
         <template #default="{ row }"> {{ row.nom_commune }} {{ row.code_postal }} </template>
       </el-table-column>
 
@@ -176,7 +178,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="Rue" prop="nom_voie" sortable min-width="120">
+      <el-table-column label="Rue" prop="nom_voie" sortable min-width="195">
         <template #default="{ row }">
           <button type="button" class="rueClickable" @click.stop="handleStreetClick(row)"> {{ row.nom_voie }}</button>
         </template>
@@ -215,7 +217,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="Surface" prop="surface_reelle_bati" sortable min-width="90"
+      <el-table-column label="Surface" prop="surface_reelle_bati" sortable min-width="178"
         :sort-method="showMarketComparison ? compareDvfSurface : undefined"
       >
         <template #default="{ row }">
@@ -233,7 +235,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="Dernière vente" prop="date_derniere_vente" sortable min-width="120">
+      <el-table-column label="Dernière vente" prop="date_derniere_vente" sortable min-width="155">
         <template #default="{ row }">
           {{ formatDate(row.date_derniere_vente) }}
           <el-button v-if="showMarketComparison && row.derniere_vente_dvf" link type="primary"
@@ -249,7 +251,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="Prix vendu" prop="dernier_prix_vente" sortable min-width="100">
+      <el-table-column label="Prix vendu" prop="dernier_prix_vente" sortable min-width="135">
         <template #default="{ row }">
           {{ formatPrice(row.dernier_prix_vente) }}
         </template>
@@ -284,7 +286,7 @@
         </template>
       </el-table-column>
 
-      <el-table-column label="Prix Estimé" prop="dernier_prix_estime" sortable min-width="100"
+      <el-table-column label="Prix Estimé" prop="dernier_prix_estime" sortable min-width="135"
         :sort-by="isProspectionMode ? row => row.display_estimate?.price ?? -1 : undefined">
         <template #default="{ row }">
           <ProspectionEstimatedPrice v-if="isProspectionMode" :value="row.display_estimate" />
@@ -732,7 +734,7 @@ function getDisplayType(row: any): string {
 }
 
 :deep(.el-table__header th) {
-  background: transparent !important;
+  background: #f7f7f7;
   color: #303030;
   font-weight: 600;
   padding: var(--table-cell-padding);
