@@ -1,118 +1,120 @@
 <template>
   <section>
-    <EMCard class="dashboardHeader" :border-hover="false">
-      <div class="headerTopRow">
-        <div class="modeBar" aria-label="Modes de travail" role="group">
-          <button
-            v-for="mode in workModes"
-            :key="mode.value"
-            type="button"
-            class="modePill"
-            :aria-pressed="dashboardStore.activeMainMode === mode.value"
-            @click="dashboardStore.setMainMode(mode.value)"
-          >
-            <span class="mode-dot" :style="{ backgroundColor: mode.color }" aria-hidden="true" />
-            {{ mode.label }}
-          </button>
-        </div>
-        <div class="headerRightContainer">
-          <ViewToggle v-model="viewType" :options="viewOptions" />
-        </div>
-      </div>
-
-      <div class="modeFilters">
-        <div v-if="hasGeographicFilters" :key="dashboardStore.activeMainMode" class="autoCompleteContainer">
-          <div class="input-cell">
-            <CityAutocomplete
-              v-model="selectedCity"
-              @select="handleCitySelect"
-              @clear="handleCityClear"
-            />
+    <EMCard class="dashboardHeader" :class="{ searchFirst: previewSearchFirst }" :border-hover="false">
+      <template v-for="row in headerRows" :key="row">
+        <div v-if="row === 'modes'" class="headerTopRow">
+          <div class="modeBar" aria-label="Modes de travail" role="group">
+            <button
+              v-for="mode in workModes"
+              :key="mode.value"
+              type="button"
+              class="modePill"
+              :aria-pressed="dashboardStore.activeMainMode === mode.value"
+              @click="dashboardStore.setMainMode(mode.value)"
+            >
+              <span class="mode-dot" :style="{ backgroundColor: mode.color }" aria-hidden="true" />
+              {{ mode.label }}
+            </button>
           </div>
-
-          <div class="input-cell streetFilter">
-            <StreetAutocomplete
-              v-model="selectedStreet"
-              :code-insee="selectedCodeInsee"
-              :prospection="dashboardStore.activeMainMode === 'prospection'"
-              @select="handleStreetSelect"
-              @clear="handleStreetClear"
-            />
-          </div>
-
-          <div v-if="dashboardStore.activeMainMode !== 'dpe'" class="input-cell numberFilter">
-            <NumeroAutocomplete
-              v-model="selectedNumeroFull"
-              :id-fantoir="selectedCodeIdFantoir"
-              :prospection-code-insee="dashboardStore.activeMainMode === 'prospection' ? selectedCodeInsee : ''"
-              @select="handleNumeroSelect"
-              @clear="handleNumeroClear"
-            />
-          </div>
-
-          <div v-if="dashboardStore.activeMainMode === 'prospection'" class="input-cell ownerFilter">
-            <el-input
-              v-model="selectedOwnerName"
-              clearable
-              size="large"
-              aria-label="Nom du propriétaire"
-              placeholder="Nom du propriétaire"
-              @keyup.enter="dashboardStore.querySearchAddress()"
-            />
+          <div class="headerRightContainer">
+            <ViewToggle v-model="viewType" :options="viewOptions" />
           </div>
         </div>
 
-        <ProspectionScopeSelector v-if="dashboardStore.activeMainMode === 'prospection'" />
-        <DashboardAgencyScopeSelect
-          v-if="dashboardStore.activeMainMode === 'rappels'"
-          v-model="dashboardStore.reminderAddressScope"
-          label="Périmètre des rappels"
-        />
-        <template v-if="dashboardStore.activeMainMode === 'maj'">
+        <div v-else class="modeFilters">
+          <div v-if="hasGeographicFilters" :key="dashboardStore.activeMainMode" class="autoCompleteContainer">
+            <div class="input-cell">
+              <CityAutocomplete
+                v-model="selectedCity"
+                @select="handleCitySelect"
+                @clear="handleCityClear"
+              />
+            </div>
+
+            <div class="input-cell streetFilter">
+              <StreetAutocomplete
+                v-model="selectedStreet"
+                :code-insee="selectedCodeInsee"
+                :prospection="dashboardStore.activeMainMode === 'prospection'"
+                @select="handleStreetSelect"
+                @clear="handleStreetClear"
+              />
+            </div>
+
+            <div v-if="dashboardStore.activeMainMode !== 'dpe'" class="input-cell numberFilter">
+              <NumeroAutocomplete
+                v-model="selectedNumeroFull"
+                :id-fantoir="selectedCodeIdFantoir"
+                :prospection-code-insee="dashboardStore.activeMainMode === 'prospection' ? selectedCodeInsee : ''"
+                @select="handleNumeroSelect"
+                @clear="handleNumeroClear"
+              />
+            </div>
+
+            <div v-if="dashboardStore.activeMainMode === 'prospection'" class="input-cell ownerFilter">
+              <el-input
+                v-model="selectedOwnerName"
+                clearable
+                size="large"
+                aria-label="Nom du propriétaire"
+                placeholder="Nom du propriétaire"
+                @keyup.enter="dashboardStore.querySearchAddress()"
+              />
+            </div>
+          </div>
+
+          <ProspectionScopeSelector v-if="dashboardStore.activeMainMode === 'prospection'" />
           <DashboardAgencyScopeSelect
-            v-model="majScope"
-            label="Périmètre des mises à jour"
-            :personal-only="!dashboardStore.canUseMajAgencyScope"
-            class="modeSelect"
+            v-if="dashboardStore.activeMainMode === 'rappels'"
+            v-model="dashboardStore.reminderAddressScope"
+            label="Périmètre des rappels"
           />
+          <template v-if="dashboardStore.activeMainMode === 'maj'">
+            <DashboardAgencyScopeSelect
+              v-model="majScope"
+              label="Périmètre des mises à jour"
+              :personal-only="!dashboardStore.canUseMajAgencyScope"
+              class="modeSelect"
+            />
+            <el-select
+              v-model="dashboardStore.majFilterRange"
+              aria-label="Période des mises à jour"
+              size="small"
+              class="modeSelect"
+            >
+              <el-option label="< 7 jours" value="7d" />
+              <el-option label="< 30 jours" value="30d" />
+              <el-option label="< 3 mois" value="3m" />
+              <el-option label="< 6 mois" value="6m" />
+            </el-select>
+          </template>
           <el-select
-            v-model="dashboardStore.majFilterRange"
-            aria-label="Période des mises à jour"
+            v-if="dashboardStore.activeMainMode === 'dpe'"
+            v-model="dashboardStore.dpeFilterRange"
+            aria-label="Période DPE"
             size="small"
             class="modeSelect"
           >
-            <el-option label="< 7 jours" value="7d" />
-            <el-option label="< 30 jours" value="30d" />
-            <el-option label="< 3 mois" value="3m" />
-            <el-option label="< 6 mois" value="6m" />
+            <el-option label="Dernier mois" value="1m" />
+            <el-option label="3 derniers mois" value="3m" />
+            <el-option label="6 derniers mois" value="6m" />
           </el-select>
-        </template>
-        <el-select
-          v-if="dashboardStore.activeMainMode === 'dpe'"
-          v-model="dashboardStore.dpeFilterRange"
-          aria-label="Période DPE"
-          size="small"
-          class="modeSelect"
-        >
-          <el-option label="Dernier mois" value="1m" />
-          <el-option label="3 derniers mois" value="3m" />
-          <el-option label="6 derniers mois" value="6m" />
-        </el-select>
-        <el-select
-          v-if="dashboardStore.activeMainMode === 'dvf'"
-          v-model="dashboardStore.dvfFilterRange"
-          aria-label="Période DVF"
-          size="small"
-          class="modeSelect"
-        >
-          <el-option label="< 1 an" value="1y" />
-          <el-option label="< 2 ans" value="2y" />
-          <el-option label="< 3 ans" value="3y" />
-          <el-option label="< 5 ans" value="5y" />
-          <el-option label="Depuis 2020" value="since2020" />
-          <el-option label="Tout (depuis 2014)" value="all" />
-        </el-select>
-      </div>
+          <el-select
+            v-if="dashboardStore.activeMainMode === 'dvf'"
+            v-model="dashboardStore.dvfFilterRange"
+            aria-label="Période DVF"
+            size="small"
+            class="modeSelect"
+          >
+            <el-option label="< 1 an" value="1y" />
+            <el-option label="< 2 ans" value="2y" />
+            <el-option label="< 3 ans" value="3y" />
+            <el-option label="< 5 ans" value="5y" />
+            <el-option label="Depuis 2020" value="since2020" />
+            <el-option label="Tout (depuis 2014)" value="all" />
+          </el-select>
+        </div>
+      </template>
     </EMCard>
 
     <ProspectionMarketOverview
@@ -233,6 +235,7 @@
       IMPORTS
 ------------------------------------ */
 import { computed, nextTick, onMounted, ref, watch } from 'vue';
+import { useRoute } from 'vue-router';
 import { ElMessage } from 'element-plus';
 import { DataBoard, Location, Search } from '@element-plus/icons-vue';
 import ViewToggle from '@/components/ViewToggle.vue';
@@ -274,6 +277,9 @@ import type { ReminderFormData } from './Reminders/components/ReminderFormDialog
       STORES
 ------------------------------------ */
 const store = usePropertyStore();
+const route = useRoute();
+const previewSearchFirst = computed(() => import.meta.env.DEV && route.query.bandeau === 'recherche');
+const headerRows = computed(() => previewSearchFirst.value ? ['filtres', 'modes'] : ['modes', 'filtres']);
 const workModes = [
   { value: 'prospection', label: 'Prospection', color: '#3b82f6' },
   { value: 'favorites', label: 'Favoris', color: '#f97316' },
@@ -927,6 +933,10 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
   gap: 12px;
 }
 
+.dashboardHeader {
+  margin-bottom: clamp(12px, 1.5vw, 20px);
+}
+
 .dashboardHeader :deep(.em-card-content) {
   gap: 12px;
 }
@@ -942,7 +952,7 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
 
 .modeBar {
   flex-wrap: nowrap;
-  gap: 2px;
+  gap: 8px;
   overflow-x: auto;
   padding-block: 4px;
 }
@@ -1023,8 +1033,8 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
   flex: 0 0 auto;
   min-height: 36px;
   padding: 6px 14px;
-  border: 1px solid transparent;
-  border-radius: var(--btn-radius);
+  border: 1px solid #292d32;
+  border-radius: 999px;
   background: transparent;
   color: var(--el-text-color-regular);
   font: inherit;
@@ -1033,10 +1043,12 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
 }
 
 .modePill:hover {
-  background: var(--el-fill-color-light);
+  border-color: #111;
+  color: #111;
 }
 
 .modePill[aria-pressed='true'] {
+  border-color: #245ac4;
   background: #245ac4;
   color: white;
 }
@@ -1093,6 +1105,23 @@ async function saveMapReminder(form: ReminderFormData, reminder: Reminder | null
   color: #59677a;
   margin: 0;
   max-width: 360px;
+}
+
+.searchFirst .modeFilters:has(.input-cell, .modeSelect, .el-select) {
+  padding: 14px;
+  background: #f1f5fa;
+  border-radius: 9px;
+}
+
+.searchFirst .modeFilters:not(:has(.input-cell, .modeSelect, .el-select)) {
+  display: none;
+}
+
+@media (min-width: 769px) {
+  .searchFirst .input-cell:first-child,
+  .searchFirst .streetFilter {
+    flex: 1 1 225px;
+  }
 }
 
 /* ── Mobile responsive ──────────────────────────────────────── */
